@@ -35,9 +35,9 @@ main{padding:16px 24px 48px;max-width:1720px;margin:auto}
 #note{background:var(--amberb);color:var(--amber);border-radius:8px;padding:9px 14px;margin-bottom:14px}
 #note[hidden]{display:none}
 .grp{display:grid;grid-template-columns:128px minmax(0,1fr);gap:18px;margin-bottom:18px}
-.grp>h2{align-self:start;position:sticky;top:12px;margin:0;font-size:19px;line-height:1.35}
-.grp>h2 b{display:inline-block;background:var(--viob);color:var(--vio);border-radius:8px;padding:5px 12px}
-.grp>h2 small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin:6px 2px 0}
+.grp>h2{align-self:start;position:sticky;top:12px;margin:0;padding-top:12px;font-size:19px;line-height:1.35}
+.grp>h2 b{display:block;font-weight:700}
+.grp>h2 small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin:2px 0 0}
 .items{background:var(--card);border:1px solid var(--line);border-radius:14px}
 .row{padding:18px 20px;display:grid;gap:12px 26px;grid-template-columns:180px minmax(0,1.7fr) 140px minmax(0,1fr);grid-template-areas:"head main who memo" "head prob prob prob";align-items:start}
 .row+.row{border-top:1px solid var(--line)}
@@ -70,7 +70,7 @@ option{background:var(--card);color:var(--ink)}
 @media(max-width:1080px){
 header,main{padding-left:16px;padding-right:16px}
 .grp{grid-template-columns:minmax(0,1fr);gap:8px}
-.grp>h2{position:static;display:flex;align-items:center;gap:8px}.grp>h2 small{margin:0}
+.grp>h2{position:static;display:flex;align-items:baseline;gap:8px;padding-top:6px}.grp>h2 small{margin:0}
 .row,.done:not(.open){grid-template-columns:minmax(0,1fr) 150px;grid-template-areas:"head head" "main who" "prob prob" "memo memo";padding:16px}
 .done:not(.open){grid-template-areas:"head head" "prob prob" "memo memo"}
 .head{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px}.head .tags{grid-row:2;grid-column:1/-1}.head select{grid-row:1;grid-column:2}

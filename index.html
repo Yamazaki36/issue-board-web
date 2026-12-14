@@ -38,7 +38,7 @@ main{padding:16px 24px 48px;max-width:1720px;margin:auto}
 .grp>h2{align-self:start;position:sticky;top:12px;margin:0;padding-top:12px;font-size:19px;line-height:1.35}
 .grp>h2 b{display:block;font-weight:700}
 .grp>h2 small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin:2px 0 0}
-.items{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.items{overflow:clip;background:var(--card);border:1px solid var(--line);border-radius:14px}
 .row{padding:18px 20px;display:grid;gap:12px 26px;grid-template-columns:180px minmax(0,1.7fr) 140px minmax(0,1fr);grid-template-areas:"head main who memo" "head prob prob prob";align-items:start}
 .row+.row{border-top:1px solid var(--line)}
 .head{grid-area:head;display:grid;gap:8px}
@@ -60,8 +60,16 @@ option{background:var(--card);color:var(--ink)}
 .f textarea:focus{background:var(--card);border-color:var(--vio);outline:none}
 .f textarea::placeholder{color:var(--mute);opacity:.75}
 .f-todo textarea{font-size:16px;font-weight:600}
+.lg summary{display:inline-block;cursor:pointer;color:var(--vio);font-size:13px;padding:4px 0;list-style:none}.lg summary::-webkit-details-marker{display:none}
+.lg summary::after{content:' ▾'}.lg[open] summary::after{content:' ▴'}
+.lg ol{list-style:none;margin:2px 0 4px;padding:0 0 0 12px;border-left:2px solid var(--line)}
+.lg li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;padding:3px 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.lg time{color:var(--mute);font-size:13px;line-height:22px}
+.lg li:not(:first-child){color:var(--mute)}
 .f-handler textarea{width:100%;margin:3px 0 0;background:var(--viob);color:var(--vio);font-weight:700;font-size:16px;padding:4px 10px;border-radius:8px}
-.done h3,.done .f textarea{color:var(--mute)}
+.row.done{background:light-dark(#e6e6eb,#0e0d13)}
+.done h3,.done .f textarea,.done .prob{color:light-dark(#8b92a0,#6d7585)}.done h3{text-decoration:line-through;font-weight:500}
+.done .tags,.done .f label{filter:grayscale(1);opacity:.5}.done .pb{background:none;padding-left:0}
+.done .f-handler textarea{background:light-dark(#d9d9e0,#24222e)}
 .done:not(.open){grid-template-areas:"head prob prob memo"}
 .done:not(.open) .main,.done:not(.open) .who{display:none}
 #add,#save{background:#6d28d9;border-color:#6d28d9;color:#fff;font-weight:600}
@@ -180,12 +188,28 @@ async function gh(method,body,a=auth){
 const WHY={net:'连不上 GitHub，检查一下网络。',key:'钥匙失效了（可能过期），点「断开」后换一把新的。',repo:'钥匙打不开 issue-board 仓库，检查建钥匙时有没有勾选它。',deny:'GitHub 拒绝了：钥匙没有 Contents 的写权限，或者操作太频繁。',conflict:'数据刚被别处改过，再试一次。'};
 // 读最新数据，再把还没存的改动盖上去显示
 async function pull(a){const j=await gh('GET',null,a),d=JSON.parse(dec(j.content));if(!Array.isArray(d.issues))throw'repo';doc=d;sha=j.sha;last=Date.now()}
+// 「要问/要做」的进度记录：数据里是 log:[{t:'北京时间',v:内容}]，改动里写成 'log@时间':内容（空=去掉这条），这样两台设备各记各的也能合到一起
+function apply(r,ch){
+  for(const k in ch){
+    if(!k.startsWith('log@')){r[k]=ch[k];continue}
+    const t=k.slice(4);r.log=[...(r.log||[]).filter(x=>x.t!==t),...(ch[k]?[{t,v:ch[k]}]:[])].sort((a,b)=>a.t<b.t?-1:1);
+  }
+}
+const bj=()=>new Date().toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'}).slice(0,16),ms=t=>Date.parse(t.replace(' ','T')+'+08:00');
+// 一次连续的修改（或者隔不到 3 分钟又接着改）只算一条，不会把打字的半截也记下来
+function track(r,t,v){
+  const log=r.log||[],last=log.at(-1),now=bj(),out={};
+  if(!t.at)t.at=last?.t&&ms(now)-ms(last.t)<180000?last.t:now;
+  let prev=log.filter(x=>x.t!==t.at).at(-1)?.v;
+  if(!log.length&&val(r,'todo'))prev=out['log@']=val(r,'todo');
+  out['log@'+t.at]=v===prev?'':v;return out;
+}
 // 把改动盖到数据上；带 _new 的是网页新增的，仓库里还没有就追加（已经有了就只覆盖，重试不会变成两条）
 function put(d,ch){
   for(const id in ch){
     const{_new,...v}=ch[id];let r=d.issues.find(r=>r.id===id);
     if(!r&&_new)d.issues.push(r={id,no:Math.max(0,...d.issues.filter(x=>x.batch===v.batch).map(x=>+x.no||0))+1});
-    if(r)Object.assign(r,v);
+    if(r)apply(r,v);
   }
   return d;
 }
@@ -196,7 +220,7 @@ function show(){
   else if(shown&&$('list').contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA'){late=true;rows.forEach(patch);counts()}
   else{shown=key;layout()}
 }
-function save(id,k,v){(pend[id]??={})[k]=v;ls(P,pend);const r=rows.find(r=>r.id===id);if(r){r[k]=v;patch(r)}counts();flush()}
+function save(id,k,v,more){const ch={[k]:v,...more};Object.assign(pend[id]??={},ch);ls(P,pend);const r=rows.find(r=>r.id===id);if(r){apply(r,ch);patch(r)}counts();flush()}
 // 一次只写一个；先用手上的版本写，被别处抢先改过就重新读再写，只改动过的字段会被覆盖
 async function flush(){
   if(busy||!auth||!doc)return;busy=true;let tries=0,wrote=false;
@@ -219,8 +243,8 @@ async function refresh(quiet){
 }
 function field(r,k,label,ph){
   const f=mk('div','f f-'+k),l=mk('label','',label),t=mk('textarea');t.rows=1;t.id=k+'-'+r.id+'-'+seq;l.htmlFor=t.id;t.placeholder=ph||'';
-  let w8;const keep=()=>{clearTimeout(w8);t.dirty=false;const now=rows.find(x=>x.id===r.id);if(now&&t.value.trim()!==val(now,k))save(r.id,k,t.value.trim())};
-  t.oninput=()=>{t.dirty=true;fit(t);clearTimeout(w8);w8=setTimeout(keep,1200)};t.onblur=()=>{keep();setTimeout(()=>{if(late&&!busy&&document.activeElement?.tagName!=='TEXTAREA'){late=false;show()}},50)};
+  let w8;const keep=()=>{clearTimeout(w8);t.dirty=false;const now=rows.find(x=>x.id===r.id);if(now&&t.value.trim()!==val(now,k)){const v=t.value.trim();save(r.id,k,v,k==='todo'?track(now,t,v):null)}};
+  t.oninput=()=>{t.dirty=true;fit(t);clearTimeout(w8);w8=setTimeout(keep,1200)};t.onblur=()=>{keep();t.at='';setTimeout(()=>{if(late&&!busy&&document.activeElement?.tagName!=='TEXTAREA'){late=false;show()}},50)};
   f.append(l,t);return[f,t];
 }
 // 「备注」在数据里的字段名还是 result
@@ -237,6 +261,7 @@ function build(r,g){
   e.problem=mk('div','prob');e.more=mk('button','more');e.more.type='button';
   e.more.onclick=()=>{tr.classList.toggle('open');paint(e,e.sel.value)};pb.append(e.problem,e.more);
   for(const[k,l,b,p]of FD){const[f,t]=field(r,k,l,p);box[b].append(f);e.t[k]=t}
+  e.log=mk('details','lg');e.log.append(mk('summary'),mk('ol'));e.t.todo.parentNode.append(e.log);
   tr.append(head,box.main,box.who,pb,box.memo);
   if(!els.has(r.id))els.set(r.id,new Map());els.get(r.id).set(g,e);return e;
 }
@@ -253,6 +278,11 @@ function patch1(r,e){
   set(e.store,val(r,'store'));set(e.problem,val(r,'problem'));set(e.rep,val(r,'reporter')&&val(r,'reporter')+' 反馈');
   for(const k of['type','priority']){const v=val(r,k);if(e[k].textContent!==v)e[k].replaceChildren(mk('span','b '+([...TY,'高','中','低'].includes(v)?v:''),v))}
   e.sel.value=stat(r);
+  const lg=r.log||[],lk=JSON.stringify(lg);
+  if(e.log.dataset.k!==lk){
+    e.log.dataset.k=lk;e.log.hidden=lg.length<2;e.log.firstChild.textContent=`进度记录 ${lg.length} 条`;
+    e.log.lastChild.replaceChildren(...[...lg].reverse().map(x=>{const li=mk('li');li.append(mk('time','',x.t?x.t.slice(5):'更早'),mk('span','',x.v));return li}));
+  }
   for(const k in e.t){const t=e.t[k];if(!t.dirty&&t!==document.activeElement&&t.value!==val(r,k)){t.value=val(r,k)}}
   paint(e,stat(r));
 }
@@ -414,7 +444,7 @@ form.onsubmit=ev=>{
   const v=Object.fromEntries(FM.map(k=>[k,form[k].value.trim()])),miss=['problem','store'].filter(k=>!v[k]);
   if(miss.length){$('fmsg').textContent=miss.map(k=>k==='store'?'门店':'问题').join('和')+'要填';form[miss[0]].focus();return}
   const id=v.batch.slice(0,10).replaceAll('-','')+'-'+Date.now().toString(36);
-  pend[id]={_new:1,...v};ls(P,pend);form.reset();dlg.close();
+  pend[id]={_new:1,...v,...(v.todo&&{['log@'+bj()]:v.todo})};ls(P,pend);form.reset();dlg.close();
   F.status=F.type=F.handler='全部';$('q').value='';show();layout();
   const tr=[...els.get(id)?.values()||[]][0]?.tr;if(tr){tr.scrollIntoView({block:'center'});tr.classList.add('hit');tr.onanimationend=()=>tr.classList.remove('hit')}
   flush();

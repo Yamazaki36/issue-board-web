@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>售后问题跟进</title>
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src https://api.github.com;img-src data:;base-uri 'none';form-action 'self'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f0f4f8,#11161d);--card:light-dark(#fff,#1a212b);--soft:light-dark(#f8fafc,#202936);--line:light-dark(#e2e8f0,#303b4a);--ink:light-dark(#1e293b,#e6ebf2);--mute:light-dark(#566479,#a3b0c2);--blue:light-dark(#2563eb,#7fb0ff);--blueb:light-dark(#dbeafe,#1d3560);--red:light-dark(#c81e1e,#ff9d9d);--redb:light-dark(#fee2e2,#4d2226);--amber:light-dark(#9a5b00,#ffd27a);--amberb:light-dark(#fef3c7,#463612);--green:light-dark(#107a38,#86e0a6);--greenb:light-dark(#dcfce7,#173d27);--teal:light-dark(#0e6f88,#84dcf0);--tealb:light-dark(#cffafe,#133b45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 'PingFang SC','Microsoft YaHei',system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:0 14px;min-height:36px;cursor:pointer}
+.btn.main{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600;min-height:44px}.btn:disabled{opacity:.55}
+[hidden]{display:none!important}
+#link{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;max-width:620px;margin:8px auto}
+#link h2{font-size:18px;margin:0 0 6px}#link ol{padding-left:1.4em;margin:10px 0 16px}#link li{margin-bottom:6px}#link a{color:var(--blue)}
+#link label{display:block;font-size:13px;color:var(--mute);margin:10px 0 5px}
+#link input{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px;font-size:16px}
+#link .btn{margin-top:14px}#lmsg{color:var(--red);margin:10px 0 0;min-height:1.5em}
+h1{font-size:20px;line-height:1.3;margin:0}
+#meta{color:var(--mute);font-size:13px;margin:2px 0 0}
+main{padding:16px 24px 48px;max-width:1720px;margin:auto}
+.bar{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end}
+.bar>div>span,.bar label{display:block;font-size:13px;color:var(--mute);margin-bottom:5px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills button{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:20px;padding:4px 13px;min-height:34px;cursor:pointer}
+.pills button[aria-pressed=true]{background:var(--blueb);color:var(--blue);border-color:var(--blue);font-weight:600}
+.find{flex:1;min-width:200px}
+.find input{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px;font-size:16px}
+#note{background:var(--amberb);color:var(--amber);border-radius:8px;padding:9px 14px;margin-bottom:14px}
+#note[hidden]{display:none}
+.wrap{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+table{width:100%;min-width:1300px;border-collapse:collapse;table-layout:fixed}
+th{text-align:left;font-size:13px;font-weight:500;color:var(--mute);background:var(--soft);padding:10px 9px;border-bottom:1px solid var(--line)}
+td{padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.grp td{background:var(--soft);font-weight:600;padding:8px 12px}
+.grp small{font-weight:400;font-size:13px;color:var(--mute);margin-left:8px}
+.prob{white-space:pre-wrap}
+.b{display:inline-block;padding:2px 9px;border-radius:4px;font-size:13px;font-weight:500;white-space:nowrap;background:var(--soft);color:var(--mute)}
+.BUG,.高{background:var(--redb);color:var(--red)}.迁移{background:var(--tealb);color:var(--teal)}.需求{background:var(--blueb);color:var(--blue)}.中{background:var(--amberb);color:var(--amber)}.低{background:var(--greenb);color:var(--green)}
+td select{width:100%;height:34px;border:1px solid transparent;border-radius:6px;padding:0 4px;font-weight:600;cursor:pointer}
+.s0{background:var(--redb);color:var(--red)}.s1{background:var(--blueb);color:var(--blue)}.s2{background:var(--greenb);color:var(--green)}
+option{background:var(--card);color:var(--ink)}
+td textarea{display:block;width:calc(100% + 12px);margin:-5px -6px;padding:4px 5px;border:1px solid transparent;border-radius:6px;background:none;resize:none;overflow:hidden;line-height:1.55;min-height:31px}
+td textarea:hover{border-color:var(--line)}
+td textarea:focus{background:var(--card);border-color:var(--blue);outline:none}
+td textarea::placeholder{color:var(--mute);opacity:.75}
+tr.done .prob,tr.done .st{color:var(--mute)}
+#empty{text-align:center;padding:56px 20px;color:var(--mute)}#empty[hidden]{display:none}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:9px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+@media(max-width:1000px){
+header,main{padding-left:16px;padding-right:16px}
+.wrap{background:none;border:0;overflow:visible}
+table{min-width:0;display:block}thead,colgroup{display:none}tbody{display:block}
+.grp{display:block}.grp td{display:block;background:none;border:0;padding:8px 2px}
+tr.row{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.row td{border:0;padding:0}
+.row .no{color:var(--mute)}
+.row .stt{justify-self:end;width:112px;order:1}
+.row .no,.row .ty,.row .pr{order:0}
+.row .st{grid-column:1/-1;order:2;font-weight:600;font-size:16px}
+.row .prob{grid-column:1/-1;order:3;background:var(--soft);border-radius:8px;padding:10px 12px}
+.row .f{grid-column:1/-1;order:4;display:grid;grid-template-columns:6em minmax(0,1fr);gap:8px;align-items:start}
+.row .f::before{content:attr(data-l);color:var(--mute)}
+.row .f textarea{width:100%;margin:0;border-color:var(--line);font-size:16px;padding:8px;min-height:42px}
+td select{height:44px;font-size:16px}.pills button{min-height:40px}.find{flex-basis:100%}.find input{height:44px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div><h1>售后问题跟进</h1><p id="meta"></p></div><div><button class="btn" id="re" type="button" hidden>刷新</button> <button class="btn" id="off" type="button" hidden>断开</button></div></header>
+<main>
+<form id="link" hidden>
+<h2>先连接一次 GitHub</h2>
+<div>问题数据在你的私有仓库里，这个网页要有钥匙才能读写。每台设备连一次就行。</div>
+<ol>
+<li>打开 <a target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=issue-board&amp;description=issue-board&amp;contents=write">GitHub 建钥匙的页面</a>，有效期自己选。</li>
+<li><b>Repository access</b> 选 <b>Only select repositories</b>，只勾 <b>issue-board</b>。</li>
+<li><b>Permissions</b> 里的 <b>Contents</b> 要是 <b>Read and write</b>。</li>
+<li>点最下面的 <b>Generate token</b>，复制 <code>github_pat_</code> 开头的那一串，粘到下面。</li>
+</ol>
+<label for="repo">仓库</label><input id="repo" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" value="Yamazaki36/issue-board">
+<label for="key">钥匙</label><input id="key" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+<button class="btn main" id="go">连接</button><p id="lmsg" role="status"></p>
+</form>
+<div id="app" hidden>
+<div class="bar">
+<div><span>状态</span><div class="pills" id="p-status"></div></div>
+<div><span>类型</span><div class="pills" id="p-type"></div></div>
+<div><span>处理人</span><div class="pills" id="p-handler"></div></div>
+<div class="find"><label for="q">搜索</label><input id="q" type="search" placeholder="门店、问题、处理人、结果"></div>
+</div>
+<div id="note" role="status" hidden><span></span> <button class="btn" id="again" type="button">重试</button></div>
+<div class="wrap"><table>
+<colgroup><col style="width:40px"><col style="width:66px"><col style="width:62px"><col style="width:118px"><col><col style="width:138px"><col style="width:68px"><col style="width:76px"><col style="width:150px"><col style="width:100px"><col style="width:98px"><col style="width:140px"></colgroup>
+<thead><tr><th>#</th><th>类型</th><th>优先级</th><th>门店</th><th>问题（群里原话）</th><th>现在到哪了</th><th>反馈人</th><th>处理人</th><th>要问/要做</th><th>答应的时间</th><th>状态</th><th>结果</th></tr></thead>
+<tbody id="tb"></tbody></table>
+<div id="empty" hidden></div></div>
+</div>
+</main>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=i=>document.getElementById(i),ST=['待处理','处理中','已完成'],TY=['BUG','迁移','需求'];
+const F={status:'全部',type:'全部',handler:'全部'};
+let rows=[],doc=null,sha='',loaded=false,busy=false,tmr,shown='',last=0;
+const els=new Map();
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}return null};
+const K='issueboard.key',P='issueboard.pending',FILE='data/issues.json';
+let auth=ls(K),pend=ls(P)||{};   // pend：还没存进仓库的改动 {记录id:{字段:值}}
+const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('on'),2200)};
+const note=m=>{$('note').firstElementChild.textContent=m||'';$('note').hidden=!m};
+const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
+const val=(r,k)=>String(r[k]??''),stat=r=>ST.includes(r.status)?r.status:ST[0];
+
+const enc=s=>{const u=new TextEncoder().encode(s);let o='';for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(o)};
+const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function gh(method,body,a=auth){
+  let r;try{r=await fetch(`https://api.github.com/repos/${a.repo}/contents/${FILE}`,{method,cache:'no-store',signal:AbortSignal.timeout(20000),headers:{Authorization:'Bearer '+a.key,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body&&JSON.stringify(body)})}catch{throw'net'}
+  if(r.ok)return r.json();
+  throw r.status===401?'key':r.status===409||r.status===422?'conflict':r.status===404?'repo':r.status===403?'deny':'net';
+}
+const WHY={net:'连不上 GitHub，检查一下网络。',key:'钥匙失效了（可能过期），点「断开」后换一把新的。',repo:'钥匙打不开 issue-board 仓库，检查建钥匙时有没有勾选它。',deny:'GitHub 拒绝了：钥匙没有 Contents 的写权限，或者操作太频繁。',conflict:'数据刚被别处改过，再试一次。'};
+// 读最新数据，再把还没存的改动盖上去显示
+async function pull(a){const j=await gh('GET',null,a),d=JSON.parse(dec(j.content));if(!Array.isArray(d.issues))throw'repo';doc=d;sha=j.sha;last=Date.now()}
+function show(){
+  loaded=true;rows=doc.issues.map(r=>({...r,...pend[r.id]}));
+  const key=rows.map(r=>r.id+r.batch+r.no).join();
+  if(key!==shown||!rows.length){shown=key;layout()}else{rows.forEach(patch);counts()}
+}
+function save(id,k,v){(pend[id]??={})[k]=v;ls(P,pend);const r=rows.find(r=>r.id===id);if(r)r[k]=v;counts();flush()}
+// 一次只写一个；先用手上的版本写，被别处抢先改过就重新读再写，只改动过的字段会被覆盖
+async function flush(){
+  if(busy||!auth||!doc)return;busy=true;let tries=0,wrote=false;
+  try{
+    while(Object.keys(pend).length){
+      const sent=structuredClone(pend),d=structuredClone(doc),ids=Object.keys(sent);
+      for(const id of ids){const r=d.issues.find(r=>r.id===id);if(r)Object.assign(r,sent[id])}
+      try{const j=await gh('PUT',{message:'网页更新 '+ids.join(' '),content:enc(JSON.stringify(d,null,1)+'\n'),sha});doc=d;sha=j.content.sha}
+      catch(e){if(e!=='conflict'||++tries>4)throw e;await pull();continue}
+      for(const id of ids){for(const k in sent[id])if(pend[id]?.[k]===sent[id][k])delete pend[id][k];if(pend[id]&&!Object.keys(pend[id]).length)delete pend[id]}
+      ls(P,Object.keys(pend).length?pend:null);wrote=true;
+    }
+    note('');if(wrote){toast('已保存');show()}
+  }catch(e){note('刚才的改动还没存进去，已经留在这台设备上。'+(WHY[e]||WHY.net))}
+  busy=false;
+}
+async function refresh(quiet){
+  if(busy||!auth)return;busy=true;
+  try{await pull();note('');show();if(!quiet)toast('已是最新')}catch(e){note((WHY[e]||WHY.net)+(loaded?'下面显示的可能不是最新的。':''));if(!loaded)$('meta').textContent='没有读到数据'}
+  busy=false;if(loaded)flush();
+}
+function field(r,k,label,ph){
+  const td=mk('td','f'),t=mk('textarea');td.dataset.l=label;t.rows=1;t.id=k+'-'+r.id;t.placeholder=ph||'';t.setAttribute('aria-label',label+'，'+val(r,'store'));
+  let w8;const keep=()=>{clearTimeout(w8);const now=rows.find(x=>x.id===r.id);if(now&&t.value.trim()!==val(now,k))save(r.id,k,t.value.trim())};
+  t.oninput=()=>{fit(t);clearTimeout(w8);w8=setTimeout(keep,1200)};t.onblur=keep;
+  td.append(t);return[td,t];
+}
+function build(r){
+  const tr=mk('tr','row'),e={tr,t:{}};
+  e.no=mk('td','no');e.type=mk('td','ty');e.priority=mk('td','pr');e.store=mk('td','st');e.problem=mk('td','prob');
+  e.reporter=mk('td','f');e.reporter.dataset.l='反馈人';e.rep=mk('span');e.reporter.append(e.rep);
+  const s=mk('td','stt');e.sel=mk('select');e.sel.id='status-'+r.id;e.sel.setAttribute('aria-label','状态，'+val(r,'store'));
+  ST.forEach(x=>e.sel.append(new Option(x,x)));
+  e.sel.onchange=()=>{paint(e,e.sel.value);save(r.id,'status',e.sel.value)};s.append(e.sel);
+  const c={};for(const[k,l,p]of[['progress','现在到哪了'],['handler','处理人','待填'],['todo','要问/要做'],['promise','答应的时间'],['result','结果','点这里填']]){const[td,t]=field(r,k,l,p);c[k]=td;e.t[k]=t}
+  tr.append(e.no,e.type,e.priority,e.store,e.problem,c.progress,e.reporter,c.handler,c.todo,c.promise,s,c.result);
+  els.set(r.id,e);return e;
+}
+function paint(e,s){e.sel.className='s'+ST.indexOf(s);e.tr.classList.toggle('done',s===ST[2])}
+function patch(r){
+  const e=els.get(r.id);if(!e)return;
+  const set=(n,v)=>{if(n.textContent!==v)n.textContent=v};
+  set(e.no,val(r,'no'));set(e.store,val(r,'store'));set(e.problem,val(r,'problem'));set(e.rep,val(r,'reporter'));
+  for(const k of['type','priority']){const v=val(r,k);if(e[k].textContent!==v)e[k].replaceChildren(mk('span','b '+([...TY,'高','中','低'].includes(v)?v:''),v))}
+  e.sel.value=stat(r);paint(e,stat(r));
+  for(const k in e.t){const t=e.t[k];if(t!==document.activeElement&&t.value!==val(r,k)){t.value=val(r,k)}if(t.isConnected)fit(t)}
+}
+function pills(id,k,list){
+  const box=$(id);box.replaceChildren(...['全部',...list].map(v=>{
+    const n=v==='全部'?rows.length:rows.filter(r=>(k==='status'?stat(r):val(r,k))===v).length,b=mk('button','',v+' '+n);
+    b.type='button';b.setAttribute('aria-pressed',F[k]===v);b.onclick=()=>{F[k]=v;counts();layout()};return b}));
+}
+function counts(){
+  const hs=[...new Set(rows.map(r=>val(r,'handler')).filter(Boolean))];
+  if(F.handler!=='全部'&&!hs.includes(F.handler))F.handler='全部';
+  pills('p-status','status',ST);pills('p-type','type',TY);pills('p-handler','handler',hs);
+  if(loaded)$('meta').textContent=rows.length?`共 ${rows.length} 条，还有 ${rows.filter(r=>stat(r)!==ST[2]).length} 条没完成`:'还没有记录';
+  document.querySelectorAll('.grp').forEach(g=>{const a=rows.filter(r=>val(r,'batch')===g.dataset.b);g.querySelector('small').textContent=`${a.length} 条，已完成 ${a.filter(r=>stat(r)===ST[2]).length} 条`});
+}
+// 只有筛选变化或增删记录时才重排，改状态时这一行留在原位
+function layout(){
+  const q=$('q').value.trim().toLowerCase();
+  const list=rows.filter(r=>(F.status==='全部'||stat(r)===F.status)&&(F.type==='全部'||val(r,'type')===F.type)&&(F.handler==='全部'||val(r,'handler')===F.handler)&&(!q||['store','problem','progress','reporter','handler','todo','promise','result'].some(k=>val(r,k).toLowerCase().includes(q))))
+    .sort((a,b)=>val(b,'batch').localeCompare(val(a,'batch'))||(+a.no||0)-(+b.no||0));
+  const out=[];let g=null;
+  for(const r of list){
+    if(val(r,'batch')!==g){g=val(r,'batch');const tr=mk('tr','grp'),td=mk('td','',g);tr.dataset.b=g;td.colSpan=12;td.append(mk('small'));tr.append(td);out.push(tr)}
+    out.push((els.get(r.id)||build(r)).tr);
+  }
+  $('tb').replaceChildren(...out);list.forEach(patch);
+  $('empty').hidden=!loaded||list.length>0;
+  $('empty').textContent=rows.length?'没有符合条件的记录，换个筛选试试。':'还没有记录。把群里的截图发给 Claude，识别后会出现在这里。';
+  counts();
+}
+$('q').oninput=layout;
+let w=innerWidth;addEventListener('resize',()=>{if(w!==innerWidth){w=innerWidth;document.querySelectorAll('td textarea').forEach(fit)}});
+counts();
+function view(){const on=!!auth;$('link').hidden=on;$('app').hidden=$('re').hidden=$('off').hidden=!on;$('meta').textContent=on?'正在读取…':''}
+$('link').onsubmit=async ev=>{
+  ev.preventDefault();const a={repo:$('repo').value.trim(),key:$('key').value.trim()};
+  if(!/^[\w.-]+\/[\w.-]+$/.test(a.repo)||!a.key){$('lmsg').textContent='仓库和钥匙都要填。';return}
+  $('go').disabled=true;$('lmsg').textContent='正在连接…';
+  try{await pull(a);auth=a;ls(K,a);$('key').value='';$('lmsg').textContent='';view();show();flush()}
+  catch(e){$('lmsg').textContent=e==='key'?'钥匙不对，检查有没有复制完整。':WHY[e]||WHY.net}
+  $('go').disabled=false;
+};
+let arm;$('off').onclick=()=>{
+  if(!arm){$('off').textContent='确定断开？';arm=setTimeout(()=>{arm=0;$('off').textContent='断开'},3000);return}
+  clearTimeout(arm);ls(K,null);location.reload();
+};
+$('re').onclick=()=>refresh();$('again').onclick=()=>loaded?flush().then(()=>refresh(true)):refresh();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>20000)refresh(true)});
+view();if(auth)refresh(true);
+}
+</script>
+</body>
+</html>

@@ -140,7 +140,7 @@ header>div:first-child,header>div:last-child{flex:1 0 100%}header>div:last-child
 <label class="w2">优先级<select name="priority"><option>高<option selected>中<option>低</select></label>
 <label class="w2">状态<select name="status"><option>待处理<option>处理中<option>已完成</select></label>
 <label>反馈人<input name="reporter" list="l-reporter"></label>
-<label>处理人<input name="handler" list="l-handler" placeholder="可先空着"></label>
+<label>处理人<input name="handler" list="l-handler" placeholder="多人用空格隔开"></label>
 <label class="w6">要问/要做<textarea name="todo" rows="2"></textarea></label>
 <label class="w6">现在到哪了<textarea name="progress" rows="2"></textarea></label>
 <label>承诺时间<input name="promise"></label>
@@ -155,7 +155,8 @@ header>div:first-child,header>div:last-child{flex:1 0 100%}header>div:last-child
 const $=i=>document.getElementById(i),ST=['待处理','处理中','已完成'],TY=['BUG','迁移','需求'];
 const F={status:'全部',type:'全部',handler:'全部'};
 let rows=[],doc=null,sha='',loaded=false,busy=false,tmr,shown='',last=0,late=false;
-const els=new Map();
+const els=new Map(); // 记录id → {分组名: 卡片}，多个处理人时一条有多张
+let seq=0;
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}return null};
 const G='issueboard.group',K='issueboard.key',P='issueboard.pending',FILE='data/issues.json';
 let by=ls(G)==='batch'?'batch':'handler',auth=ls(K),pend=ls(P)||{};   // pend：还没存进仓库的改动 {记录id:{字段:值}}
@@ -164,6 +165,9 @@ const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTi
 const note=m=>{$('note').firstElementChild.textContent=m||'';$('note').hidden=!m};
 const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
 const val=(r,k)=>String(r[k]??''),stat=r=>ST.includes(r.status)?r.status:ST[0];
+// 处理人可以写多个（空格、顿号、逗号、斜杠隔开），每个人名下都会出现这一条
+const people=r=>[...new Set(val(r,'handler').split(/[\s、，,\/／;；&+]+/).filter(Boolean))];
+const groupsOf=r=>by==='batch'?[val(r,'batch')]:people(r).length?people(r):[''];
 
 const enc=s=>{const u=new TextEncoder().encode(s);let o='';for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(o)};
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
@@ -191,7 +195,7 @@ function show(){
   else if(shown&&$('list').contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA'){late=true;rows.forEach(patch);counts()}
   else{shown=key;layout()}
 }
-function save(id,k,v){(pend[id]??={})[k]=v;ls(P,pend);const r=rows.find(r=>r.id===id);if(r)r[k]=v;counts();flush()}
+function save(id,k,v){(pend[id]??={})[k]=v;ls(P,pend);const r=rows.find(r=>r.id===id);if(r){r[k]=v;patch(r)}counts();flush()}
 // 一次只写一个；先用手上的版本写，被别处抢先改过就重新读再写，只改动过的字段会被覆盖
 async function flush(){
   if(busy||!auth||!doc)return;busy=true;let tries=0,wrote=false;
@@ -213,18 +217,19 @@ async function refresh(quiet){
   busy=false;if(loaded)flush();
 }
 function field(r,k,label,ph){
-  const f=mk('div','f f-'+k),l=mk('label','',label),t=mk('textarea');t.rows=1;t.id=k+'-'+r.id;l.htmlFor=t.id;t.placeholder=ph||'';
-  let w8;const keep=()=>{clearTimeout(w8);const now=rows.find(x=>x.id===r.id);if(now&&t.value.trim()!==val(now,k))save(r.id,k,t.value.trim())};
-  t.oninput=()=>{fit(t);clearTimeout(w8);w8=setTimeout(keep,1200)};t.onblur=()=>{keep();setTimeout(()=>{if(late&&!busy&&document.activeElement?.tagName!=='TEXTAREA'){late=false;show()}},50)};
+  const f=mk('div','f f-'+k),l=mk('label','',label),t=mk('textarea');t.rows=1;t.id=k+'-'+r.id+'-'+seq;l.htmlFor=t.id;t.placeholder=ph||'';
+  let w8;const keep=()=>{clearTimeout(w8);t.dirty=false;const now=rows.find(x=>x.id===r.id);if(now&&t.value.trim()!==val(now,k))save(r.id,k,t.value.trim())};
+  t.oninput=()=>{t.dirty=true;fit(t);clearTimeout(w8);w8=setTimeout(keep,1200)};t.onblur=()=>{keep();setTimeout(()=>{if(late&&!busy&&document.activeElement?.tagName!=='TEXTAREA'){late=false;show()}},50)};
   f.append(l,t);return[f,t];
 }
 // 「备注」在数据里的字段名还是 result
 const FD=[['todo','要问/要做','main'],['progress','现在到哪了','main'],['handler','处理人','who','待填'],['promise','承诺时间','who'],['result','备注','memo','可不填']];
-function build(r){
+function build(r,g){
+  seq++;
   const tr=mk('article','row'),e={tr,t:{}},box={main:mk('div','main'),who:mk('div','who'),memo:mk('div','memo')};
   const head=mk('div','head'),tags=mk('div','tags'),pb=mk('div','pb');
   e.store=mk('h3');e.type=mk('span');e.priority=mk('span');e.rep=mk('span');tags.append(e.type,e.priority,e.rep);
-  e.sel=mk('select');e.sel.id='status-'+r.id;e.sel.setAttribute('aria-label','状态，'+val(r,'store'));
+  e.sel=mk('select');e.sel.id='status-'+r.id+'-'+seq;e.sel.setAttribute('aria-label','状态，'+val(r,'store'));
   ST.forEach(x=>e.sel.append(new Option(x,x)));
   e.sel.onchange=()=>{tr.classList.remove('open');paint(e,e.sel.value);save(r.id,'status',e.sel.value)};
   head.append(e.store,tags,e.sel);
@@ -232,7 +237,7 @@ function build(r){
   e.more.onclick=()=>{tr.classList.toggle('open');paint(e,e.sel.value)};pb.append(e.problem,e.more);
   for(const[k,l,b,p]of FD){const[f,t]=field(r,k,l,p);box[b].append(f);e.t[k]=t}
   tr.append(head,box.main,box.who,pb,box.memo);
-  els.set(r.id,e);return e;
+  if(!els.has(r.id))els.set(r.id,new Map());els.get(r.id).set(g,e);return e;
 }
 function paint(e,s){
   e.sel.className='s'+ST.indexOf(s);e.tr.classList.toggle('done',s===ST[2]);
@@ -241,16 +246,16 @@ function paint(e,s){
   e.more.hidden=!o&&!done&&e.problem.scrollHeight<=e.problem.clientHeight+1&&!e.problem.textContent.includes('\n');
   for(const k in e.t)if(e.t[k].offsetParent)fit(e.t[k]);
 }
-function patch(r){
-  const e=els.get(r.id);if(!e)return;
+function patch(r){els.get(r.id)?.forEach(e=>patch1(r,e))}
+function patch1(r,e){
   const set=(n,v)=>{if(n.textContent!==v)n.textContent=v};
   set(e.store,val(r,'store'));set(e.problem,val(r,'problem'));set(e.rep,val(r,'reporter')&&val(r,'reporter')+' 反馈');
   for(const k of['type','priority']){const v=val(r,k);if(e[k].textContent!==v)e[k].replaceChildren(mk('span','b '+([...TY,'高','中','低'].includes(v)?v:''),v))}
   e.sel.value=stat(r);
-  for(const k in e.t){const t=e.t[k];if(t!==document.activeElement&&t.value!==val(r,k)){t.value=val(r,k)}}
+  for(const k in e.t){const t=e.t[k];if(!t.dirty&&t!==document.activeElement&&t.value!==val(r,k)){t.value=val(r,k)}}
   paint(e,stat(r));
 }
-const num=(k,v)=>v==='全部'?rows.length:rows.filter(r=>(k==='status'?stat(r):val(r,k))===v).length;
+const num=(k,v)=>v==='全部'?rows.length:rows.filter(r=>k==='handler'?people(r).includes(v):(k==='status'?stat(r):val(r,k))===v).length;
 function tabs(){
   const box=$('p-status');
   if(!box.children.length)box.append(...['全部',...ST].map(v=>{const b=mk('button');b.type='button';b.dataset.v=v;b.onclick=()=>{F.status=v;layout()};return b}));
@@ -262,11 +267,11 @@ function pick(k,all,list){
   s.value=F[k];s.onchange=()=>{F[k]=s.value;layout()};
 }
 function counts(){
-  const hs=[...new Set(rows.map(r=>val(r,'handler')).filter(Boolean))];
+  const hs=[...new Set(rows.flatMap(people))];
   if(F.handler!=='全部'&&!hs.includes(F.handler))F.handler='全部';
   tabs();pick('type','全部类型',TY);pick('handler','全部处理人',hs);
   if(loaded)$('meta').textContent=rows.length?`处理中 ${num('status',ST[1])} 条，待处理 ${num('status',ST[0])} 条，已完成 ${num('status',ST[2])} 条`:'还没有记录';
-  document.querySelectorAll('.grp').forEach(g=>{const a=rows.filter(r=>val(r,by)===g.dataset.g),d=a.filter(r=>stat(r)===ST[2]).length;g.querySelector('small').textContent=a.length+' 条'+(d?`，完成 ${d}`:'')});
+  document.querySelectorAll('.grp').forEach(g=>{const a=rows.filter(r=>groupsOf(r).includes(g.dataset.g)),d=a.filter(r=>stat(r)===ST[2]).length;g.querySelector('small').textContent=a.length+' 条'+(d?`，完成 ${d}`:'')});
 }
 // —— 导出 Excel：每个周末一张工作表，列照最早那份跟进表，多一列状态；按当前筛选导出 ——
 const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0});
@@ -339,12 +344,12 @@ $('ex').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast(`已导出 ${list.length} 条`);
 };
 // 只有筛选变化或增删记录时才重排，改状态时这一行留在原位
-function filtered(){const q=$('q').value.trim().toLowerCase();return rows.filter(r=>(F.status==='全部'||stat(r)===F.status)&&(F.type==='全部'||val(r,'type')===F.type)&&(F.handler==='全部'||val(r,'handler')===F.handler)&&(!q||['store','problem','progress','reporter','handler','todo','promise','result'].some(k=>val(r,k).toLowerCase().includes(q))))}
+function filtered(){const q=$('q').value.trim().toLowerCase();return rows.filter(r=>(F.status==='全部'||stat(r)===F.status)&&(F.type==='全部'||val(r,'type')===F.type)&&(F.handler==='全部'||people(r).includes(F.handler))&&(!q||['store','problem','progress','reporter','handler','todo','promise','result'].some(k=>val(r,k).toLowerCase().includes(q))))}
 function layout(){
   const list=filtered()
     .sort((a,b)=>(by==='batch'?val(b,'batch').localeCompare(val(a,'batch')):0)||(stat(a)===ST[2])-(stat(b)===ST[2])||TY.indexOf(a.type)-TY.indexOf(b.type)||'高中低'.indexOf(a.priority)-'高中低'.indexOf(b.priority)||val(b,'batch').localeCompare(val(a,'batch'))||(+a.no||0)-(+b.no||0));
-  const m=new Map();for(const r of list){const g=val(r,by);m.has(g)?m.get(g).push(r):m.set(g,[r])}
-  const out=[...m].map(([g,a])=>{const s=mk('section','grp'),t=mk('h2'),i=mk('div','items');s.dataset.g=g;t.append(mk('b','',g||(by==='handler'?'处理人待填':'没写日期')),mk('small'));i.append(...a.map(r=>(els.get(r.id)||build(r)).tr));s.append(t,i);return s});
+  const m=new Map();for(const r of list)for(const g of groupsOf(r)){if(by==='handler'&&F.handler!=='全部'&&g!==F.handler)continue;m.has(g)?m.get(g).push(r):m.set(g,[r])}
+  const out=[...m].map(([g,a])=>{const s=mk('section','grp'),t=mk('h2'),i=mk('div','items');s.dataset.g=g;t.append(mk('b','',g||(by==='handler'?'处理人待填':'没写日期')),mk('small'));i.append(...a.map(r=>(els.get(r.id)?.get(by==='batch'?'':g)||build(r,by==='batch'?'':g)).tr));s.append(t,i);return s});
   $('list').replaceChildren(...out);list.forEach(patch);
   $('empty').hidden=!loaded||list.length>0;
   $('empty').textContent=rows.length?'没有符合条件的记录，换个筛选试试。':'还没有记录。点右上角「新增」填一条，或者把群里的截图发给 Claude。';
@@ -370,7 +375,7 @@ $('add').onclick=()=>{
   d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+1)%7); // 最近的周六
   b.replaceChildren(...[0,1,2,3].map(()=>{const t=d.toISOString().slice(0,10)+' 周末';d.setUTCDate(d.getUTCDate()-7);return new Option(t.slice(5),t)}));
   if(form.store.value&&[...b.options].some(o=>o.value===old))b.value=old;
-  for(const k of['reporter','handler'])$('l-'+k).replaceChildren(...[...new Set(rows.map(r=>val(r,k)).filter(Boolean))].map(x=>new Option(x,x)));
+  for(const k of['reporter','handler'])$('l-'+k).replaceChildren(...[...new Set(rows.flatMap(r=>k==='handler'?people(r):val(r,k)||[]))].map(x=>new Option(x,x)));
   $('fmsg').textContent='';dlg.showModal();
 };
 $('no').onclick=()=>{form.reset();dlg.close()};
@@ -381,7 +386,7 @@ form.onsubmit=ev=>{
   const id=v.batch.slice(0,10).replaceAll('-','')+'-'+Date.now().toString(36);
   pend[id]={_new:1,...v};ls(P,pend);form.reset();dlg.close();
   F.status=F.type=F.handler='全部';$('q').value='';show();layout();
-  const tr=els.get(id)?.tr;if(tr){tr.scrollIntoView({block:'center'});tr.classList.add('hit');tr.onanimationend=()=>tr.classList.remove('hit')}
+  const tr=[...els.get(id)?.values()||[]][0]?.tr;if(tr){tr.scrollIntoView({block:'center'});tr.classList.add('hit');tr.onanimationend=()=>tr.classList.remove('hit')}
   flush();
 };
 let arm;$('off').onclick=()=>{

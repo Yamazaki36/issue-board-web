@@ -25,51 +25,55 @@ header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 2
 h1{font-size:20px;line-height:1.3;margin:0}
 #meta{color:var(--mute);font-size:13px;margin:2px 0 0}
 main{padding:16px 24px 48px;max-width:1720px;margin:auto}
-.bar{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end}
-.bar>div>span,.bar label{display:block;font-size:13px;color:var(--mute);margin-bottom:5px}
-.pills{display:flex;flex-wrap:wrap;gap:6px}
-.pills button{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:20px;padding:4px 13px;min-height:34px;cursor:pointer}
-.pills button[aria-pressed=true]{background:var(--blueb);color:var(--blue);border-color:var(--blue);font-weight:600}
-.find{flex:1;min-width:200px}
-.find input{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px;font-size:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+.tabs button{border:0;background:none;color:var(--mute);border-radius:7px;padding:0 13px;height:34px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:var(--blueb);color:var(--blue);font-weight:600}
+.bar select,.bar input{height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px}
+.find{flex:1;min-width:180px}.find input{width:100%}
 #note{background:var(--amberb);color:var(--amber);border-radius:8px;padding:9px 14px;margin-bottom:14px}
 #note[hidden]{display:none}
-.wrap{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
-table{width:100%;min-width:1300px;border-collapse:collapse;table-layout:fixed}
-th{text-align:left;font-size:13px;font-weight:500;color:var(--mute);background:var(--soft);padding:10px 9px;border-bottom:1px solid var(--line)}
-td{padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
-.grp td{background:var(--soft);font-weight:600;padding:8px 12px}
+.grp{font-size:15px;margin:20px 2px 10px}
 .grp small{font-weight:400;font-size:13px;color:var(--mute);margin-left:8px}
-.prob{white-space:pre-wrap}
+.row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:10px;display:grid;gap:14px 24px;grid-template-columns:176px minmax(0,1.6fr) minmax(0,1.15fr) 128px minmax(0,.8fr);grid-template-areas:"head prob prog who memo";align-items:start}
+.head{grid-area:head;display:grid;gap:8px}
+h3{font-size:16px;line-height:1.4;margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.pb{grid-area:prob}.prob{white-space:pre-wrap;overflow-wrap:anywhere}
+.prog{grid-area:prog}.who{grid-area:who}.memo{grid-area:memo}.prog,.who{display:grid;gap:10px}
+.f label{display:block;font-size:13px;color:var(--mute)}
 .b{display:inline-block;padding:2px 9px;border-radius:4px;font-size:13px;font-weight:500;white-space:nowrap;background:var(--soft);color:var(--mute)}
 .BUG,.高{background:var(--redb);color:var(--red)}.迁移{background:var(--tealb);color:var(--teal)}.需求{background:var(--blueb);color:var(--blue)}.中{background:var(--amberb);color:var(--amber)}.低{background:var(--greenb);color:var(--green)}
-td select{width:100%;height:34px;border:1px solid transparent;border-radius:6px;padding:0 4px;font-weight:600;cursor:pointer}
+.head select{width:104px;height:36px;border:1px solid transparent;border-radius:8px;padding:0 8px;font-weight:600;cursor:pointer}
 .s0{background:var(--redb);color:var(--red)}.s1{background:var(--blueb);color:var(--blue)}.s2{background:var(--greenb);color:var(--green)}
 option{background:var(--card);color:var(--ink)}
-td textarea{display:block;width:calc(100% + 12px);margin:-5px -6px;padding:4px 5px;border:1px solid transparent;border-radius:6px;background:none;resize:none;overflow:hidden;line-height:1.55;min-height:31px}
-td textarea:hover{border-color:var(--line)}
-td textarea:focus{background:var(--card);border-color:var(--blue);outline:none}
-td textarea::placeholder{color:var(--mute);opacity:.75}
-tr.done .prob,tr.done .st{color:var(--mute)}
+.f textarea{display:block;width:calc(100% + 14px);margin:1px -7px 0;padding:4px 6px;border:1px solid transparent;border-radius:6px;background:none;resize:none;overflow:hidden;line-height:1.55;min-height:32px}
+.f textarea:hover{border-color:var(--line)}
+.f textarea:focus{background:var(--card);border-color:var(--blue);outline:none}
+.f textarea::placeholder{color:var(--mute);opacity:.75}
+.more{border:0;background:none;color:var(--blue);padding:4px 0;min-height:32px;cursor:pointer;display:none}
+.done h3,.done .prob{color:var(--mute)}.done .more{display:inline-block}
+.done:not(.open){grid-template-areas:"head prob prob prob memo"}
+.done:not(.open) .prog,.done:not(.open) .who{display:none}
+.done:not(.open) .prob{display:-webkit-box;white-space:normal;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #empty{text-align:center;padding:56px 20px;color:var(--mute)}#empty[hidden]{display:none}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:9px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.on{opacity:1}
-@media(max-width:1000px){
+@media(max-width:1080px){
 header,main{padding-left:16px;padding-right:16px}
-.wrap{background:none;border:0;overflow:visible}
-table{min-width:0;display:block}thead,colgroup{display:none}tbody{display:block}
-.grp{display:block}.grp td{display:block;background:none;border:0;padding:8px 2px}
-tr.row{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-.row td{border:0;padding:0}
-.row .no{color:var(--mute)}
-.row .stt{justify-self:end;width:112px;order:1}
-.row .no,.row .ty,.row .pr{order:0}
-.row .st{grid-column:1/-1;order:2;font-weight:600;font-size:16px}
-.row .prob{grid-column:1/-1;order:3;background:var(--soft);border-radius:8px;padding:10px 12px}
-.row .f{grid-column:1/-1;order:4;display:grid;grid-template-columns:6em minmax(0,1fr);gap:8px;align-items:start}
-.row .f::before{content:attr(data-l);color:var(--mute)}
-.row .f textarea{width:100%;margin:0;border-color:var(--line);font-size:16px;padding:8px;min-height:42px}
-td select{height:44px;font-size:16px}.pills button{min-height:40px}.find{flex-basis:100%}.find input{height:44px}
+.row,.done:not(.open){grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head head" "prob prob" "prog who" "memo memo";padding:14px 16px}
+.done:not(.open){grid-template-areas:"head head" "prob prob" "memo memo"}
+.head{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px}.head .tags{grid-row:2;grid-column:1/-1}.head select{grid-row:1;grid-column:2}
+.pb{background:var(--soft);border-radius:8px;padding:10px 12px}
+}
+@media(max-width:600px){
+main{padding-top:12px}
+.tabs{width:100%}.tabs button{flex:1;padding:0 2px;height:40px}
+.bar select{flex:1;height:44px;font-size:16px}.find{flex-basis:100%}.find input{height:44px;font-size:16px}
+.row,.done:not(.open){gap:12px}.row:not(.done),.row.open{grid-template-areas:"head head" "prob prob" "prog prog" "who who" "memo memo"}
+.who{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+.head select{height:44px;width:112px;font-size:16px}
+.f textarea{width:100%;margin:4px 0 0;border-color:var(--line);font-size:16px;padding:8px;min-height:42px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -92,17 +96,14 @@ td select{height:44px;font-size:16px}.pills button{min-height:40px}.find{flex-ba
 </form>
 <div id="app" hidden>
 <div class="bar">
-<div><span>状态</span><div class="pills" id="p-status"></div></div>
-<div><span>类型</span><div class="pills" id="p-type"></div></div>
-<div><span>处理人</span><div class="pills" id="p-handler"></div></div>
-<div class="find"><label for="q">搜索</label><input id="q" type="search" placeholder="门店、问题、处理人、结果"></div>
+<div class="tabs" id="p-status" role="group" aria-label="状态"></div>
+<select id="p-type" aria-label="类型"></select>
+<select id="p-handler" aria-label="处理人"></select>
+<div class="find"><input id="q" type="search" aria-label="搜索" placeholder="搜门店、问题、备注"></div>
 </div>
 <div id="note" role="status" hidden><span></span> <button class="btn" id="again" type="button">重试</button></div>
-<div class="wrap"><table>
-<colgroup><col style="width:40px"><col style="width:66px"><col style="width:62px"><col style="width:118px"><col><col style="width:138px"><col style="width:68px"><col style="width:76px"><col style="width:150px"><col style="width:100px"><col style="width:98px"><col style="width:140px"></colgroup>
-<thead><tr><th>#</th><th>类型</th><th>优先级</th><th>门店</th><th>问题（群里原话）</th><th>现在到哪了</th><th>反馈人</th><th>处理人</th><th>要问/要做</th><th>答应的时间</th><th>状态</th><th>结果</th></tr></thead>
-<tbody id="tb"></tbody></table>
-<div id="empty" hidden></div></div>
+<div id="list"></div>
+<div id="empty" hidden></div>
 </div>
 </main>
 <div id="toast" role="status"></div>
@@ -159,40 +160,56 @@ async function refresh(quiet){
   busy=false;if(loaded)flush();
 }
 function field(r,k,label,ph){
-  const td=mk('td','f'),t=mk('textarea');td.dataset.l=label;t.rows=1;t.id=k+'-'+r.id;t.placeholder=ph||'';t.setAttribute('aria-label',label+'，'+val(r,'store'));
+  const f=mk('div','f'),l=mk('label','',label),t=mk('textarea');t.rows=1;t.id=k+'-'+r.id;l.htmlFor=t.id;t.placeholder=ph||'';
   let w8;const keep=()=>{clearTimeout(w8);const now=rows.find(x=>x.id===r.id);if(now&&t.value.trim()!==val(now,k))save(r.id,k,t.value.trim())};
   t.oninput=()=>{fit(t);clearTimeout(w8);w8=setTimeout(keep,1200)};t.onblur=keep;
-  td.append(t);return[td,t];
+  f.append(l,t);return[f,t];
 }
+// 「备注」在数据里的字段名还是 result
+const FD=[['progress','现在到哪了','prog'],['todo','要问/要做','prog'],['handler','处理人','who','待填'],['promise','答应的时间','who'],['result','备注','memo','可不填']];
 function build(r){
-  const tr=mk('tr','row'),e={tr,t:{}};
-  e.no=mk('td','no');e.type=mk('td','ty');e.priority=mk('td','pr');e.store=mk('td','st');e.problem=mk('td','prob');
-  e.reporter=mk('td','f');e.reporter.dataset.l='反馈人';e.rep=mk('span');e.reporter.append(e.rep);
-  const s=mk('td','stt');e.sel=mk('select');e.sel.id='status-'+r.id;e.sel.setAttribute('aria-label','状态，'+val(r,'store'));
+  const tr=mk('article','row'),e={tr,t:{}},box={prog:mk('div','prog'),who:mk('div','who'),memo:mk('div','memo')};
+  const head=mk('div','head'),tags=mk('div','tags'),pb=mk('div','pb');
+  e.store=mk('h3');e.type=mk('span');e.priority=mk('span');e.rep=mk('span');tags.append(e.type,e.priority,e.rep);
+  e.sel=mk('select');e.sel.id='status-'+r.id;e.sel.setAttribute('aria-label','状态，'+val(r,'store'));
   ST.forEach(x=>e.sel.append(new Option(x,x)));
-  e.sel.onchange=()=>{paint(e,e.sel.value);save(r.id,'status',e.sel.value)};s.append(e.sel);
-  const c={};for(const[k,l,p]of[['progress','现在到哪了'],['handler','处理人','待填'],['todo','要问/要做'],['promise','答应的时间'],['result','结果','点这里填']]){const[td,t]=field(r,k,l,p);c[k]=td;e.t[k]=t}
-  tr.append(e.no,e.type,e.priority,e.store,e.problem,c.progress,e.reporter,c.handler,c.todo,c.promise,s,c.result);
+  e.sel.onchange=()=>{tr.classList.remove('open');paint(e,e.sel.value);save(r.id,'status',e.sel.value)};
+  head.append(e.store,tags,e.sel);
+  e.problem=mk('div','prob');e.more=mk('button','more','展开');e.more.type='button';
+  e.more.onclick=()=>{tr.classList.toggle('open');paint(e,e.sel.value)};pb.append(e.problem,e.more);
+  for(const[k,l,b,p]of FD){const[f,t]=field(r,k,l,p);box[b].append(f);e.t[k]=t}
+  tr.append(head,pb,box.prog,box.who,box.memo);
   els.set(r.id,e);return e;
 }
-function paint(e,s){e.sel.className='s'+ST.indexOf(s);e.tr.classList.toggle('done',s===ST[2])}
+function paint(e,s){
+  e.sel.className='s'+ST.indexOf(s);e.tr.classList.toggle('done',s===ST[2]);
+  const o=e.tr.classList.contains('open');e.more.textContent=o?'收起':'展开';e.more.setAttribute('aria-expanded',o);
+  if(e.tr.isConnected)for(const k in e.t)if(e.t[k].offsetParent)fit(e.t[k]);
+}
 function patch(r){
   const e=els.get(r.id);if(!e)return;
   const set=(n,v)=>{if(n.textContent!==v)n.textContent=v};
-  set(e.no,val(r,'no'));set(e.store,val(r,'store'));set(e.problem,val(r,'problem'));set(e.rep,val(r,'reporter'));
+  set(e.store,val(r,'store'));set(e.problem,val(r,'problem'));set(e.rep,val(r,'reporter')&&val(r,'reporter')+' 反馈');
   for(const k of['type','priority']){const v=val(r,k);if(e[k].textContent!==v)e[k].replaceChildren(mk('span','b '+([...TY,'高','中','低'].includes(v)?v:''),v))}
-  e.sel.value=stat(r);paint(e,stat(r));
-  for(const k in e.t){const t=e.t[k];if(t!==document.activeElement&&t.value!==val(r,k)){t.value=val(r,k)}if(t.isConnected)fit(t)}
+  e.sel.value=stat(r);
+  for(const k in e.t){const t=e.t[k];if(t!==document.activeElement&&t.value!==val(r,k)){t.value=val(r,k)}}
+  paint(e,stat(r));
 }
-function pills(id,k,list){
-  const box=$(id);box.replaceChildren(...['全部',...list].map(v=>{
-    const n=v==='全部'?rows.length:rows.filter(r=>(k==='status'?stat(r):val(r,k))===v).length,b=mk('button','',v+' '+n);
-    b.type='button';b.setAttribute('aria-pressed',F[k]===v);b.onclick=()=>{F[k]=v;counts();layout()};return b}));
+const num=(k,v)=>v==='全部'?rows.length:rows.filter(r=>(k==='status'?stat(r):val(r,k))===v).length;
+function tabs(){
+  const box=$('p-status');
+  if(!box.children.length)box.append(...['全部',...ST].map(v=>{const b=mk('button');b.type='button';b.dataset.v=v;b.onclick=()=>{F.status=v;layout()};return b}));
+  for(const b of box.children){b.textContent=b.dataset.v+' '+num('status',b.dataset.v);b.setAttribute('aria-pressed',F.status===b.dataset.v)}
+}
+function pick(k,all,list){
+  const s=$('p-'+k),want=[['全部',all],...list.map(v=>[v,v+' '+num(k,v)])],key=JSON.stringify(want);
+  if(s.dataset.key!==key){s.dataset.key=key;s.replaceChildren(...want.map(([v,t])=>new Option(t,v)))}
+  s.value=F[k];s.onchange=()=>{F[k]=s.value;layout()};
 }
 function counts(){
   const hs=[...new Set(rows.map(r=>val(r,'handler')).filter(Boolean))];
   if(F.handler!=='全部'&&!hs.includes(F.handler))F.handler='全部';
-  pills('p-status','status',ST);pills('p-type','type',TY);pills('p-handler','handler',hs);
+  tabs();pick('type','全部类型',TY);pick('handler','全部处理人',hs);
   if(loaded)$('meta').textContent=rows.length?`共 ${rows.length} 条，还有 ${rows.filter(r=>stat(r)!==ST[2]).length} 条没完成`:'还没有记录';
   document.querySelectorAll('.grp').forEach(g=>{const a=rows.filter(r=>val(r,'batch')===g.dataset.b);g.querySelector('small').textContent=`${a.length} 条，已完成 ${a.filter(r=>stat(r)===ST[2]).length} 条`});
 }
@@ -200,19 +217,19 @@ function counts(){
 function layout(){
   const q=$('q').value.trim().toLowerCase();
   const list=rows.filter(r=>(F.status==='全部'||stat(r)===F.status)&&(F.type==='全部'||val(r,'type')===F.type)&&(F.handler==='全部'||val(r,'handler')===F.handler)&&(!q||['store','problem','progress','reporter','handler','todo','promise','result'].some(k=>val(r,k).toLowerCase().includes(q))))
-    .sort((a,b)=>val(b,'batch').localeCompare(val(a,'batch'))||(+a.no||0)-(+b.no||0));
+    .sort((a,b)=>val(b,'batch').localeCompare(val(a,'batch'))||TY.indexOf(a.type)-TY.indexOf(b.type)||(+a.no||0)-(+b.no||0));
   const out=[];let g=null;
   for(const r of list){
-    if(val(r,'batch')!==g){g=val(r,'batch');const tr=mk('tr','grp'),td=mk('td','',g);tr.dataset.b=g;td.colSpan=12;td.append(mk('small'));tr.append(td);out.push(tr)}
+    if(val(r,'batch')!==g){g=val(r,'batch');const t=mk('h2','grp',g);t.dataset.b=g;t.append(mk('small'));out.push(t)}
     out.push((els.get(r.id)||build(r)).tr);
   }
-  $('tb').replaceChildren(...out);list.forEach(patch);
+  $('list').replaceChildren(...out);list.forEach(patch);
   $('empty').hidden=!loaded||list.length>0;
   $('empty').textContent=rows.length?'没有符合条件的记录，换个筛选试试。':'还没有记录。把群里的截图发给 Claude，识别后会出现在这里。';
   counts();
 }
 $('q').oninput=layout;
-let w=innerWidth;addEventListener('resize',()=>{if(w!==innerWidth){w=innerWidth;document.querySelectorAll('td textarea').forEach(fit)}});
+let w=innerWidth;addEventListener('resize',()=>{if(w!==innerWidth){w=innerWidth;document.querySelectorAll('.f textarea').forEach(t=>t.offsetParent&&fit(t))}});
 counts();
 function view(){const on=!!auth;$('link').hidden=on;$('app').hidden=$('re').hidden=$('off').hidden=!on;$('meta').textContent=on?'正在读取…':''}
 $('link').onsubmit=async ev=>{

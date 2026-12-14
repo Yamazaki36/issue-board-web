@@ -7,16 +7,17 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src https://api.github.com;img-src data:;base-uri 'none';form-action 'self'">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f0f4f8,#11161d);--card:light-dark(#fff,#1a212b);--soft:light-dark(#f8fafc,#202936);--line:light-dark(#e2e8f0,#303b4a);--ink:light-dark(#1e293b,#e6ebf2);--mute:light-dark(#566479,#a3b0c2);--blue:light-dark(#2563eb,#7fb0ff);--blueb:light-dark(#dbeafe,#1d3560);--red:light-dark(#c81e1e,#ff9d9d);--redb:light-dark(#fee2e2,#4d2226);--amber:light-dark(#9a5b00,#ffd27a);--amberb:light-dark(#fef3c7,#463612);--green:light-dark(#107a38,#86e0a6);--greenb:light-dark(#dcfce7,#173d27);--teal:light-dark(#0e6f88,#84dcf0);--tealb:light-dark(#cffafe,#133b45)}
+:root{color-scheme:light dark;--vio:light-dark(#5b21b6,#d9c8ff);--viob:light-dark(#e6dcff,#43327a);--bg:light-dark(#f4f3f8,#13121a);--card:light-dark(#fff,#1d1b27);--soft:light-dark(#f7f6fa,#262433);--line:light-dark(#e3e0ec,#383548);--ink:light-dark(#1e293b,#e6ebf2);--mute:light-dark(#566479,#a3b0c2);--blue:light-dark(#2563eb,#7fb0ff);--blueb:light-dark(#dbeafe,#1d3560);--red:light-dark(#c81e1e,#ff9d9d);--redb:light-dark(#fee2e2,#4d2226);--amber:light-dark(#9a5b00,#ffd27a);--amberb:light-dark(#fef3c7,#463612);--green:light-dark(#107a38,#86e0a6);--greenb:light-dark(#dcfce7,#173d27);--teal:light-dark(#0e6f88,#84dcf0);--tealb:light-dark(#cffafe,#133b45)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 'PingFang SC','Microsoft YaHei',system-ui,sans-serif;overflow-x:clip}
 button,select,input,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+:focus-visible{outline:2px solid var(--vio);outline-offset:1px}
 header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:0 14px;min-height:36px;cursor:pointer}
 .btn.main{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600;min-height:44px}.btn:disabled{opacity:.55}
 [hidden]{display:none!important}
+header>div:first-child{flex:1 1 0}header>div:last-child{flex:none}
 #link{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;max-width:620px;margin:8px auto}
 #link h2{font-size:18px;margin:0 0 6px}#link ol{padding-left:1.4em;margin:10px 0 16px}#link li{margin-bottom:6px}#link a{color:var(--blue)}
 #link label{display:block;font-size:13px;color:var(--mute);margin:10px 0 5px}
@@ -28,19 +29,26 @@ main{padding:16px 24px 48px;max-width:1720px;margin:auto}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
 .tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
 .tabs button{border:0;background:none;color:var(--mute);border-radius:7px;padding:0 13px;height:34px;cursor:pointer;white-space:nowrap}
-.tabs button[aria-pressed=true]{background:var(--blueb);color:var(--blue);font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--viob);color:var(--vio);font-weight:600}
 .bar select,.bar input{height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px}
 .find{flex:1;min-width:180px}.find input{width:100%}
 #note{background:var(--amberb);color:var(--amber);border-radius:8px;padding:9px 14px;margin-bottom:14px}
 #note[hidden]{display:none}
-.grp{font-size:15px;margin:20px 2px 10px}
-.grp small{font-weight:400;font-size:13px;color:var(--mute);margin-left:8px}
-.row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:10px;display:grid;gap:14px 24px;grid-template-columns:176px minmax(0,1.6fr) minmax(0,1.15fr) 128px minmax(0,.8fr);grid-template-areas:"head prob prog who memo";align-items:start}
+.grp{display:grid;grid-template-columns:128px minmax(0,1fr);gap:18px;margin-bottom:18px}
+.grp>h2{align-self:start;position:sticky;top:12px;margin:0;font-size:19px;line-height:1.35}
+.grp>h2 b{display:inline-block;background:var(--viob);color:var(--vio);border-radius:8px;padding:5px 12px}
+.grp>h2 small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin:6px 2px 0}
+.items{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.row{padding:18px 20px;display:grid;gap:12px 26px;grid-template-columns:180px minmax(0,1.7fr) 140px minmax(0,1fr);grid-template-areas:"head main who memo" "head prob prob prob";align-items:start}
+.row+.row{border-top:1px solid var(--line)}
 .head{grid-area:head;display:grid;gap:8px}
-h3{font-size:16px;line-height:1.4;margin:0}
+h3{font-size:17px;line-height:1.4;margin:0}
 .tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
-.pb{grid-area:prob}.prob{white-space:pre-wrap;overflow-wrap:anywhere}
-.prog{grid-area:prog}.who{grid-area:who}.memo{grid-area:memo}.prog,.who{display:grid;gap:10px}
+.pb{grid-area:prob;background:var(--soft);border-radius:8px;padding:9px 12px}
+.prob{overflow-wrap:anywhere;color:var(--mute);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.open .prob{display:block;white-space:pre-wrap;color:var(--ink)}
+.more{border:0;background:none;color:var(--vio);padding:2px 0 0;min-height:28px;cursor:pointer}
+.main{grid-area:main}.who{grid-area:who}.memo{grid-area:memo}.main,.who{display:grid;gap:10px}
 .f label{display:block;font-size:13px;color:var(--mute)}
 .b{display:inline-block;padding:2px 9px;border-radius:4px;font-size:13px;font-weight:500;white-space:nowrap;background:var(--soft);color:var(--mute)}
 .BUG,.高{background:var(--redb);color:var(--red)}.迁移{background:var(--tealb);color:var(--teal)}.需求{background:var(--blueb);color:var(--blue)}.中{background:var(--amberb);color:var(--amber)}.低{background:var(--greenb);color:var(--green)}
@@ -49,31 +57,33 @@ h3{font-size:16px;line-height:1.4;margin:0}
 option{background:var(--card);color:var(--ink)}
 .f textarea{display:block;width:calc(100% + 14px);margin:1px -7px 0;padding:4px 6px;border:1px solid transparent;border-radius:6px;background:none;resize:none;overflow:hidden;line-height:1.55;min-height:32px}
 .f textarea:hover{border-color:var(--line)}
-.f textarea:focus{background:var(--card);border-color:var(--blue);outline:none}
+.f textarea:focus{background:var(--card);border-color:var(--vio);outline:none}
 .f textarea::placeholder{color:var(--mute);opacity:.75}
-.more{border:0;background:none;color:var(--blue);padding:4px 0;min-height:32px;cursor:pointer;display:none}
-.done h3,.done .prob{color:var(--mute)}.done .more{display:inline-block}
-.done:not(.open){grid-template-areas:"head prob prob prob memo"}
-.done:not(.open) .prog,.done:not(.open) .who{display:none}
-.done:not(.open) .prob{display:-webkit-box;white-space:normal;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.f-todo textarea{font-size:16px;font-weight:600}
+.f-handler textarea{width:100%;margin:3px 0 0;background:var(--viob);color:var(--vio);font-weight:700;font-size:16px;padding:4px 10px;border-radius:8px}
+.done h3,.done .f textarea{color:var(--mute)}
+.done:not(.open){grid-template-areas:"head prob prob memo"}
+.done:not(.open) .main,.done:not(.open) .who{display:none}
 #empty{text-align:center;padding:56px 20px;color:var(--mute)}#empty[hidden]{display:none}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:9px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.on{opacity:1}
 @media(max-width:1080px){
 header,main{padding-left:16px;padding-right:16px}
-.row,.done:not(.open){grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head head" "prob prob" "prog who" "memo memo";padding:14px 16px}
+.grp{grid-template-columns:minmax(0,1fr);gap:8px}
+.grp>h2{position:static;display:flex;align-items:center;gap:8px}.grp>h2 small{margin:0}
+.row,.done:not(.open){grid-template-columns:minmax(0,1fr) 150px;grid-template-areas:"head head" "main who" "prob prob" "memo memo";padding:16px}
 .done:not(.open){grid-template-areas:"head head" "prob prob" "memo memo"}
 .head{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px}.head .tags{grid-row:2;grid-column:1/-1}.head select{grid-row:1;grid-column:2}
-.pb{background:var(--soft);border-radius:8px;padding:10px 12px}
 }
 @media(max-width:600px){
 main{padding-top:12px}
 .tabs{width:100%}.tabs button{flex:1;padding:0 2px;height:40px}
-.bar select{flex:1;height:44px;font-size:16px}.find{flex-basis:100%}.find input{height:44px;font-size:16px}
-.row,.done:not(.open){gap:12px}.row:not(.done),.row.open{grid-template-areas:"head head" "prob prob" "prog prog" "who who" "memo memo"}
+.bar select{flex:1;height:44px;font-size:16px;padding:0 4px}.find{flex-basis:100%}.find input{height:44px;font-size:16px}
+.row:not(.done),.row.open{grid-template-areas:"head head" "main main" "who who" "prob prob" "memo memo"}
 .who{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
 .head select{height:44px;width:112px;font-size:16px}
-.f textarea{width:100%;margin:4px 0 0;border-color:var(--line);font-size:16px;padding:8px;min-height:42px}
+.f textarea,.f-handler textarea{width:100%;margin:4px 0 0;border-color:var(--line);font-size:16px;padding:8px;min-height:42px}
+.f-handler textarea{border-color:transparent}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -97,6 +107,7 @@ main{padding-top:12px}
 <div id="app" hidden>
 <div class="bar">
 <div class="tabs" id="p-status" role="group" aria-label="状态"></div>
+<select id="by" aria-label="分组"><option value="handler">按处理人</option><option value="batch">按周末</option></select>
 <select id="p-type" aria-label="类型"></select>
 <select id="p-handler" aria-label="处理人"></select>
 <div class="find"><input id="q" type="search" aria-label="搜索" placeholder="搜门店、问题、备注"></div>
@@ -111,11 +122,11 @@ main{padding-top:12px}
 {
 const $=i=>document.getElementById(i),ST=['待处理','处理中','已完成'],TY=['BUG','迁移','需求'];
 const F={status:'全部',type:'全部',handler:'全部'};
-let rows=[],doc=null,sha='',loaded=false,busy=false,tmr,shown='',last=0;
+let rows=[],doc=null,sha='',loaded=false,busy=false,tmr,shown='',last=0,late=false;
 const els=new Map();
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}return null};
-const K='issueboard.key',P='issueboard.pending',FILE='data/issues.json';
-let auth=ls(K),pend=ls(P)||{};   // pend：还没存进仓库的改动 {记录id:{字段:值}}
+const G='issueboard.group',K='issueboard.key',P='issueboard.pending',FILE='data/issues.json';
+let by=ls(G)==='batch'?'batch':'handler',auth=ls(K),pend=ls(P)||{};   // pend：还没存进仓库的改动 {记录id:{字段:值}}
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('on'),2200)};
 const note=m=>{$('note').firstElementChild.textContent=m||'';$('note').hidden=!m};
@@ -134,8 +145,10 @@ const WHY={net:'连不上 GitHub，检查一下网络。',key:'钥匙失效了�
 async function pull(a){const j=await gh('GET',null,a),d=JSON.parse(dec(j.content));if(!Array.isArray(d.issues))throw'repo';doc=d;sha=j.sha;last=Date.now()}
 function show(){
   loaded=true;rows=doc.issues.map(r=>({...r,...pend[r.id]}));
-  const key=rows.map(r=>r.id+r.batch+r.no).join();
-  if(key!==shown||!rows.length){shown=key;layout()}else{rows.forEach(patch);counts()}
+  const key=rows.map(r=>[r.id,r.no,val(r,by)]).join('|');
+  if(key===shown&&rows.length){rows.forEach(patch);counts()}
+  else if(shown&&$('list').contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA'){late=true;rows.forEach(patch);counts()}
+  else{shown=key;layout()}
 }
 function save(id,k,v){(pend[id]??={})[k]=v;ls(P,pend);const r=rows.find(r=>r.id===id);if(r)r[k]=v;counts();flush()}
 // 一次只写一个；先用手上的版本写，被别处抢先改过就重新读再写，只改动过的字段会被覆盖
@@ -160,31 +173,33 @@ async function refresh(quiet){
   busy=false;if(loaded)flush();
 }
 function field(r,k,label,ph){
-  const f=mk('div','f'),l=mk('label','',label),t=mk('textarea');t.rows=1;t.id=k+'-'+r.id;l.htmlFor=t.id;t.placeholder=ph||'';
+  const f=mk('div','f f-'+k),l=mk('label','',label),t=mk('textarea');t.rows=1;t.id=k+'-'+r.id;l.htmlFor=t.id;t.placeholder=ph||'';
   let w8;const keep=()=>{clearTimeout(w8);const now=rows.find(x=>x.id===r.id);if(now&&t.value.trim()!==val(now,k))save(r.id,k,t.value.trim())};
-  t.oninput=()=>{fit(t);clearTimeout(w8);w8=setTimeout(keep,1200)};t.onblur=keep;
+  t.oninput=()=>{fit(t);clearTimeout(w8);w8=setTimeout(keep,1200)};t.onblur=()=>{keep();setTimeout(()=>{if(late&&!busy&&document.activeElement?.tagName!=='TEXTAREA'){late=false;show()}},50)};
   f.append(l,t);return[f,t];
 }
 // 「备注」在数据里的字段名还是 result
-const FD=[['progress','现在到哪了','prog'],['todo','要问/要做','prog'],['handler','处理人','who','待填'],['promise','答应的时间','who'],['result','备注','memo','可不填']];
+const FD=[['todo','要问/要做','main'],['progress','现在到哪了','main'],['handler','处理人','who','待填'],['promise','承诺时间','who'],['result','备注','memo','可不填']];
 function build(r){
-  const tr=mk('article','row'),e={tr,t:{}},box={prog:mk('div','prog'),who:mk('div','who'),memo:mk('div','memo')};
+  const tr=mk('article','row'),e={tr,t:{}},box={main:mk('div','main'),who:mk('div','who'),memo:mk('div','memo')};
   const head=mk('div','head'),tags=mk('div','tags'),pb=mk('div','pb');
   e.store=mk('h3');e.type=mk('span');e.priority=mk('span');e.rep=mk('span');tags.append(e.type,e.priority,e.rep);
   e.sel=mk('select');e.sel.id='status-'+r.id;e.sel.setAttribute('aria-label','状态，'+val(r,'store'));
   ST.forEach(x=>e.sel.append(new Option(x,x)));
   e.sel.onchange=()=>{tr.classList.remove('open');paint(e,e.sel.value);save(r.id,'status',e.sel.value)};
   head.append(e.store,tags,e.sel);
-  e.problem=mk('div','prob');e.more=mk('button','more','展开');e.more.type='button';
+  e.problem=mk('div','prob');e.more=mk('button','more');e.more.type='button';
   e.more.onclick=()=>{tr.classList.toggle('open');paint(e,e.sel.value)};pb.append(e.problem,e.more);
   for(const[k,l,b,p]of FD){const[f,t]=field(r,k,l,p);box[b].append(f);e.t[k]=t}
-  tr.append(head,pb,box.prog,box.who,box.memo);
+  tr.append(head,box.main,box.who,pb,box.memo);
   els.set(r.id,e);return e;
 }
 function paint(e,s){
   e.sel.className='s'+ST.indexOf(s);e.tr.classList.toggle('done',s===ST[2]);
-  const o=e.tr.classList.contains('open');e.more.textContent=o?'收起':'展开';e.more.setAttribute('aria-expanded',o);
-  if(e.tr.isConnected)for(const k in e.t)if(e.t[k].offsetParent)fit(e.t[k]);
+  const o=e.tr.classList.contains('open'),done=s===ST[2];e.more.textContent=o?'收起':done?'展开':'看全文';e.more.setAttribute('aria-expanded',o);
+  if(!e.tr.isConnected)return;
+  e.more.hidden=!o&&!done&&e.problem.scrollHeight<=e.problem.clientHeight+1&&!e.problem.textContent.includes('\n');
+  for(const k in e.t)if(e.t[k].offsetParent)fit(e.t[k]);
 }
 function patch(r){
   const e=els.get(r.id);if(!e)return;
@@ -210,26 +225,23 @@ function counts(){
   const hs=[...new Set(rows.map(r=>val(r,'handler')).filter(Boolean))];
   if(F.handler!=='全部'&&!hs.includes(F.handler))F.handler='全部';
   tabs();pick('type','全部类型',TY);pick('handler','全部处理人',hs);
-  if(loaded)$('meta').textContent=rows.length?`共 ${rows.length} 条，还有 ${rows.filter(r=>stat(r)!==ST[2]).length} 条没完成`:'还没有记录';
-  document.querySelectorAll('.grp').forEach(g=>{const a=rows.filter(r=>val(r,'batch')===g.dataset.b);g.querySelector('small').textContent=`${a.length} 条，已完成 ${a.filter(r=>stat(r)===ST[2]).length} 条`});
+  if(loaded)$('meta').textContent=rows.length?`处理中 ${num('status',ST[1])} 条，待处理 ${num('status',ST[0])} 条，已完成 ${num('status',ST[2])} 条`:'还没有记录';
+  document.querySelectorAll('.grp').forEach(g=>{const a=rows.filter(r=>val(r,by)===g.dataset.g),d=a.filter(r=>stat(r)===ST[2]).length;g.querySelector('small').textContent=a.length+' 条'+(d?`，完成 ${d}`:'')});
 }
 // 只有筛选变化或增删记录时才重排，改状态时这一行留在原位
 function layout(){
   const q=$('q').value.trim().toLowerCase();
   const list=rows.filter(r=>(F.status==='全部'||stat(r)===F.status)&&(F.type==='全部'||val(r,'type')===F.type)&&(F.handler==='全部'||val(r,'handler')===F.handler)&&(!q||['store','problem','progress','reporter','handler','todo','promise','result'].some(k=>val(r,k).toLowerCase().includes(q))))
-    .sort((a,b)=>val(b,'batch').localeCompare(val(a,'batch'))||TY.indexOf(a.type)-TY.indexOf(b.type)||(+a.no||0)-(+b.no||0));
-  const out=[];let g=null;
-  for(const r of list){
-    if(val(r,'batch')!==g){g=val(r,'batch');const t=mk('h2','grp',g);t.dataset.b=g;t.append(mk('small'));out.push(t)}
-    out.push((els.get(r.id)||build(r)).tr);
-  }
+    .sort((a,b)=>(by==='batch'?val(b,'batch').localeCompare(val(a,'batch')):0)||(stat(a)===ST[2])-(stat(b)===ST[2])||TY.indexOf(a.type)-TY.indexOf(b.type)||'高中低'.indexOf(a.priority)-'高中低'.indexOf(b.priority)||val(b,'batch').localeCompare(val(a,'batch'))||(+a.no||0)-(+b.no||0));
+  const m=new Map();for(const r of list){const g=val(r,by);m.has(g)?m.get(g).push(r):m.set(g,[r])}
+  const out=[...m].map(([g,a])=>{const s=mk('section','grp'),t=mk('h2'),i=mk('div','items');s.dataset.g=g;t.append(mk('b','',g||(by==='handler'?'处理人待填':'没写日期')),mk('small'));i.append(...a.map(r=>(els.get(r.id)||build(r)).tr));s.append(t,i);return s});
   $('list').replaceChildren(...out);list.forEach(patch);
   $('empty').hidden=!loaded||list.length>0;
   $('empty').textContent=rows.length?'没有符合条件的记录，换个筛选试试。':'还没有记录。把群里的截图发给 Claude，识别后会出现在这里。';
   counts();
 }
-$('q').oninput=layout;
-let w=innerWidth;addEventListener('resize',()=>{if(w!==innerWidth){w=innerWidth;document.querySelectorAll('.f textarea').forEach(t=>t.offsetParent&&fit(t))}});
+$('q').oninput=layout;$('by').value=by;$('by').onchange=()=>{by=$('by').value;ls(G,by);shown='';show()};
+let w=innerWidth;addEventListener('resize',()=>{if(w!==innerWidth){w=innerWidth;rows.forEach(patch)}});
 counts();
 function view(){const on=!!auth;$('link').hidden=on;$('app').hidden=$('re').hidden=$('off').hidden=!on;$('meta').textContent=on?'正在读取…':''}
 $('link').onsubmit=async ev=>{

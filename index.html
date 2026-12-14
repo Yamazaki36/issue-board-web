@@ -72,6 +72,7 @@ dialog::backdrop{background:rgb(15 12 30/.5)}
 #form label{grid-column:span 3;font-size:13px;color:var(--mute)}#form .w6{grid-column:1/-1}#form .w2{grid-column:span 2}
 #form i{color:var(--red);font-style:normal}
 #form :is(input,select,textarea){display:block;width:100%;margin-top:4px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:8px 10px;font-size:15px}
+#form .au{background:var(--viob)}#auto{display:block;color:var(--vio);margin-top:4px}#auto:empty{display:none}
 #form textarea{resize:vertical;line-height:1.55}#form ::placeholder{color:var(--mute);opacity:.75}
 #form .act{grid-column:1/-1;position:sticky;bottom:0;display:flex;gap:10px;justify-content:flex-end;align-items:center;background:var(--card);border-top:1px solid var(--line);margin:4px -22px 0;padding:12px 22px}
 #form .act span{flex:1;color:var(--red);font-size:13px}#form .act .btn{min-height:40px;min-width:84px}
@@ -134,8 +135,8 @@ header>div:first-child,header>div:last-child{flex:1 0 100%}header>div:last-child
 </main>
 <dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate autocomplete="off">
 <h2 id="dt">新增问题</h2>
+<label class="w6"><span>问题 <i>*</i></span><textarea name="problem" rows="4" placeholder="直接粘群里的原话，能认出来的会自动填到下面" autofocus></textarea><span id="auto" role="status"></span></label>
 <label class="w6"><span>门店 <i>*</i></span><input name="store" placeholder="门店名（门店编号）"></label>
-<label class="w6"><span>问题 <i>*</i></span><textarea name="problem" rows="4" placeholder="直接粘群里的原话"></textarea></label>
 <label class="w2">类型<select name="type"><option>BUG<option>迁移<option>需求</select></label>
 <label class="w2">优先级<select name="priority"><option>高<option selected>中<option>低</select></label>
 <label class="w2">状态<select name="status"><option>待处理<option>处理中<option>已完成</select></label>
@@ -367,21 +368,50 @@ $('link').onsubmit=async ev=>{
   catch(e){$('lmsg').textContent=e==='key'?'钥匙不对，检查有没有复制完整。':WHY[e]||WHY.net}
   $('go').disabled=false;
 };
+// —— 从粘贴的原话里认门店、类型、优先级、反馈人。只按规则认，认不出就空着；处理人不猜 ——
+function guess(t){
+  const g={},old=rows.flatMap(r=>val(r,'store').split('、')).map(x=>x.trim()).filter(Boolean),st=[];
+  const name=n=>{n=n.replace(/[（(][^）)]*[）)]?/g,'');const c=n.replace(/(台球|桌球|俱乐部|棋牌|会所|门店|反馈|系统对接|对接群).*$/,'').trim();
+    if(c===n.trim())return c.split(/\s/)[0].slice(0,20);return c.length<3?c+(n.match(/台球|桌球/)?.[0]||''):c.slice(0,20)};
+  // 「编号-店名」
+  for(const m of t.matchAll(/(?:^|[\s，,。；;：:、])[A-Za-z\u4e00-\u9fa5]{0,8}?(\d{3,5})\s*[-－—–]+\s*(?!减)([A-Za-z\u4e00-\u9fa5][^\n，,。；;：:@]*)/g)){const n=name(m[2]);if(n)st.push(old.find(x=>x.includes(`（${m[1]}）`))||`${n}（${m[1]}）`)}
+  // 没有编号：「某某-店名台球」，或者「门店：店名」
+  for(const m of t.matchAll(/(?:^|\n)\s*[A-Za-z\u4e00-\u9fa5]{2,6}[-－—–]([A-Za-z\u4e00-\u9fa5][^\n，,。；;：:@]*?(?:台球|桌球|俱乐部))/g))st.push(name(m[1]));
+  if(!st.length){const m=t.match(/(?:^|\n)\s*(?:门店|店名|门店名称)\s*[：:]\s*([^\n，,。；;：:@]+)/),n=m&&name(m[1]);if(n)st.push(n)}
+  // 还没认出来，就看有没有提到列表里已有的门店
+  if(!st.length)for(const x of old){const b=x.replace(/[（(].*$/,'').replace(/\s*连锁$/,'').trim();
+    if(b.length>1&&(/^[\w ]+$/.test(b)?new RegExp(`(^|[^A-Za-z0-9])${b}(?![A-Za-z0-9])`,'i').test(t):t.includes(b)))st.push(x)}
+  if(st.length)g.store=[...new Set(st)].slice(0,3).join('、');
+  if(/迁移/.test(t)&&!/已迁移|迁移(后|完|之后|过来)/.test(t))g.type='迁移';
+  else if(/(提|新|个)需求|需求[：:]|(希望|建议|能不能|能否|可不可以|可否|想要?)(能|可以)?(再)?(增加|新增|加个|加一|加上|支持)/.test(t))g.type='需求';
+  if(/加急|紧急|很急|着急|急急|一直在催|尽快|马上|立刻|严重|交易失败|(无法|不能|没法)(营业|收银|收款|支付|开台|结账)/.test(t)&&!/不(着)?急/.test(t))g.priority='高';
+  for(const n of new Set(rows.map(r=>val(r,'reporter')).filter(Boolean)))if(t.split('\n').some(l=>(l=l.trim()).startsWith(n)&&/^\s*($|[：:]|[\d（(\[]|(昨天|今天|星期|周|上午|下午|凌晨|晚上))/.test(l.slice(n.length)))){g.reporter=n;break}
+  return g;
+}
 // —— 新增弹窗：只有门店和问题必填；按 Esc 关掉时填了一半的会留着，点「取消」才清空 ——
 const form=$('form'),dlg=$('dlg'),FM=['batch','type','priority','status','store','problem','progress','reporter','handler','todo','promise','result'];
+const AU={store:['门店',''],type:['类型','BUG'],priority:['优先级','中'],reporter:['反馈人','']},hand=new Set(); // hand：自己填过的，不再自动改
+form.oninput=ev=>{
+  const k=ev.target.name;$('fmsg').textContent='';
+  if(k!=='problem'){ev.target.classList.remove('au');ev.target.value?hand.add(k):hand.delete(k);return}
+  const g=guess(form.problem.value),hit=[];
+  for(const[k,[label,dflt]]of Object.entries(AU)){if(hand.has(k))continue;form[k].value=g[k]||dflt;form[k].classList.toggle('au',!!g[k]);if(g[k])hit.push(label)}
+  $('auto').textContent=hit.length?`自动填了${hit.join('、')}，核对一下`:'';
+};
+form.onreset=()=>{hand.clear();$('auto').textContent='';form.querySelectorAll('.au').forEach(e=>e.classList.remove('au'))};
 $('add').onclick=()=>{
   if(!loaded)return toast('数据还没读到');
   const b=form.batch,old=b.value,d=new Date(new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'})+'T00:00:00Z');
   d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+1)%7); // 最近的周六
   b.replaceChildren(...[0,1,2,3].map(()=>{const t=d.toISOString().slice(0,10)+' 周末';d.setUTCDate(d.getUTCDate()-7);return new Option(t.slice(5),t)}));
-  if(form.store.value&&[...b.options].some(o=>o.value===old))b.value=old;
+  if((form.store.value||form.problem.value)&&[...b.options].some(o=>o.value===old))b.value=old;
   for(const k of['reporter','handler'])$('l-'+k).replaceChildren(...[...new Set(rows.flatMap(r=>k==='handler'?people(r):val(r,k)||[]))].map(x=>new Option(x,x)));
   $('fmsg').textContent='';dlg.showModal();
 };
 $('no').onclick=()=>{form.reset();dlg.close()};
 form.onsubmit=ev=>{
   ev.preventDefault();
-  const v=Object.fromEntries(FM.map(k=>[k,form[k].value.trim()])),miss=['store','problem'].filter(k=>!v[k]);
+  const v=Object.fromEntries(FM.map(k=>[k,form[k].value.trim()])),miss=['problem','store'].filter(k=>!v[k]);
   if(miss.length){$('fmsg').textContent=miss.map(k=>k==='store'?'门店':'问题').join('和')+'要填';form[miss[0]].focus();return}
   const id=v.batch.slice(0,10).replaceAll('-','')+'-'+Date.now().toString(36);
   pend[id]={_new:1,...v};ls(P,pend);form.reset();dlg.close();

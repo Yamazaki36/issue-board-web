@@ -64,6 +64,18 @@ option{background:var(--card);color:var(--ink)}
 .done h3,.done .f textarea{color:var(--mute)}
 .done:not(.open){grid-template-areas:"head prob prob memo"}
 .done:not(.open) .main,.done:not(.open) .who{display:none}
+#add,#save{background:#6d28d9;border-color:#6d28d9;color:#fff;font-weight:600}
+dialog{width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgb(15 12 30/.5)}
+#form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 12px;padding:20px 22px 0}
+#form h2{grid-column:1/-1;font-size:18px;margin:0}
+#form label{grid-column:span 3;font-size:13px;color:var(--mute)}#form .w6{grid-column:1/-1}#form .w2{grid-column:span 2}
+#form i{color:var(--red);font-style:normal}
+#form :is(input,select,textarea){display:block;width:100%;margin-top:4px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:8px 10px;font-size:15px}
+#form textarea{resize:vertical;line-height:1.55}#form ::placeholder{color:var(--mute);opacity:.75}
+#form .act{grid-column:1/-1;position:sticky;bottom:0;display:flex;gap:10px;justify-content:flex-end;align-items:center;background:var(--card);border-top:1px solid var(--line);margin:4px -22px 0;padding:12px 22px}
+#form .act span{flex:1;color:var(--red);font-size:13px}#form .act .btn{min-height:40px;min-width:84px}
+@keyframes hit{from{background:var(--viob)}}.hit{animation:hit 2.4s ease-out}
 #empty{text-align:center;padding:56px 20px;color:var(--mute)}#empty[hidden]{display:none}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:9px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.on{opacity:1}
@@ -84,13 +96,15 @@ main{padding-top:12px}
 .head select{height:44px;width:112px;font-size:16px}
 .f textarea,.f-handler textarea{width:100%;margin:4px 0 0;border-color:var(--line);font-size:16px;padding:8px;min-height:42px}
 .f-handler textarea{border-color:transparent}
-header .btn{padding:0 10px}
+header>div:first-child,header>div:last-child{flex:1 0 100%}header>div:last-child{display:flex;gap:8px}header .btn{flex:1;padding:0;min-height:40px}
+#form{padding:16px 16px 0;gap:12px 10px}#form .act{margin:4px -16px 0;padding:10px 16px}
+#form :is(input,select,textarea){font-size:16px;min-height:44px}#form .act .btn{min-height:44px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header><div><h1>售后问题跟进</h1><p id="meta"></p></div><div><button class="btn" id="ex" type="button" hidden>导出</button> <button class="btn" id="re" type="button" hidden>刷新</button> <button class="btn" id="off" type="button" hidden>断开</button></div></header>
+<header><div><h1>售后问题跟进</h1><p id="meta"></p></div><div><button class="btn" id="add" type="button" hidden>新增</button> <button class="btn" id="ex" type="button" hidden>导出</button> <button class="btn" id="re" type="button" hidden>刷新</button> <button class="btn" id="off" type="button" hidden>断开</button></div></header>
 <main>
 <form id="link" hidden>
 <h2>先连接一次 GitHub</h2>
@@ -118,6 +132,23 @@ header .btn{padding:0 10px}
 <div id="empty" hidden></div>
 </div>
 </main>
+<dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate autocomplete="off">
+<h2 id="dt">新增问题</h2>
+<label class="w6"><span>门店 <i>*</i></span><input name="store" placeholder="门店名（门店编号）"></label>
+<label class="w6"><span>问题 <i>*</i></span><textarea name="problem" rows="4" placeholder="直接粘群里的原话"></textarea></label>
+<label class="w2">类型<select name="type"><option>BUG<option>迁移<option>需求</select></label>
+<label class="w2">优先级<select name="priority"><option>高<option selected>中<option>低</select></label>
+<label class="w2">状态<select name="status"><option>待处理<option>处理中<option>已完成</select></label>
+<label>反馈人<input name="reporter" list="l-reporter"></label>
+<label>处理人<input name="handler" list="l-handler" placeholder="可先空着"></label>
+<label class="w6">要问/要做<textarea name="todo" rows="2"></textarea></label>
+<label class="w6">现在到哪了<textarea name="progress" rows="2"></textarea></label>
+<label>承诺时间<input name="promise"></label>
+<label>哪个周末<select name="batch"></select></label>
+<label class="w6">备注<input name="result" placeholder="可不填"></label>
+<div class="act"><span id="fmsg" role="alert"></span><button class="btn" id="no" type="button">取消</button><button class="btn" id="save">保存</button></div>
+<datalist id="l-reporter"></datalist><datalist id="l-handler"></datalist>
+</form></dialog>
 <div id="toast" role="status"></div>
 <script>
 {
@@ -144,8 +175,17 @@ async function gh(method,body,a=auth){
 const WHY={net:'连不上 GitHub，检查一下网络。',key:'钥匙失效了（可能过期），点「断开」后换一把新的。',repo:'钥匙打不开 issue-board 仓库，检查建钥匙时有没有勾选它。',deny:'GitHub 拒绝了：钥匙没有 Contents 的写权限，或者操作太频繁。',conflict:'数据刚被别处改过，再试一次。'};
 // 读最新数据，再把还没存的改动盖上去显示
 async function pull(a){const j=await gh('GET',null,a),d=JSON.parse(dec(j.content));if(!Array.isArray(d.issues))throw'repo';doc=d;sha=j.sha;last=Date.now()}
+// 把改动盖到数据上；带 _new 的是网页新增的，仓库里还没有就追加（已经有了就只覆盖，重试不会变成两条）
+function put(d,ch){
+  for(const id in ch){
+    const{_new,...v}=ch[id];let r=d.issues.find(r=>r.id===id);
+    if(!r&&_new)d.issues.push(r={id,no:Math.max(0,...d.issues.filter(x=>x.batch===v.batch).map(x=>+x.no||0))+1});
+    if(r)Object.assign(r,v);
+  }
+  return d;
+}
 function show(){
-  loaded=true;rows=doc.issues.map(r=>({...r,...pend[r.id]}));
+  loaded=true;rows=put(structuredClone(doc),pend).issues;
   const key=rows.map(r=>[r.id,r.no,val(r,by)]).join('|');
   if(key===shown&&rows.length){rows.forEach(patch);counts()}
   else if(shown&&$('list').contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA'){late=true;rows.forEach(patch);counts()}
@@ -157,9 +197,8 @@ async function flush(){
   if(busy||!auth||!doc)return;busy=true;let tries=0,wrote=false;
   try{
     while(Object.keys(pend).length){
-      const sent=structuredClone(pend),d=structuredClone(doc),ids=Object.keys(sent);
-      for(const id of ids){const r=d.issues.find(r=>r.id===id);if(r)Object.assign(r,sent[id])}
-      try{const j=await gh('PUT',{message:'网页更新 '+ids.join(' '),content:enc(JSON.stringify(d,null,1)+'\n'),sha});doc=d;sha=j.content.sha}
+      const sent=structuredClone(pend),d=put(structuredClone(doc),sent),ids=Object.keys(sent);
+      try{const j=await gh('PUT',{message:(ids.some(i=>sent[i]._new)?'网页新增 ':'网页更新 ')+ids.join(' '),content:enc(JSON.stringify(d,null,1)+'\n'),sha});doc=d;sha=j.content.sha}
       catch(e){if(e!=='conflict'||++tries>4)throw e;await pull();continue}
       for(const id of ids){for(const k in sent[id])if(pend[id]?.[k]===sent[id][k])delete pend[id][k];if(pend[id]&&!Object.keys(pend[id]).length)delete pend[id]}
       ls(P,Object.keys(pend).length?pend:null);wrote=true;
@@ -308,13 +347,13 @@ function layout(){
   const out=[...m].map(([g,a])=>{const s=mk('section','grp'),t=mk('h2'),i=mk('div','items');s.dataset.g=g;t.append(mk('b','',g||(by==='handler'?'处理人待填':'没写日期')),mk('small'));i.append(...a.map(r=>(els.get(r.id)||build(r)).tr));s.append(t,i);return s});
   $('list').replaceChildren(...out);list.forEach(patch);
   $('empty').hidden=!loaded||list.length>0;
-  $('empty').textContent=rows.length?'没有符合条件的记录，换个筛选试试。':'还没有记录。把群里的截图发给 Claude，识别后会出现在这里。';
+  $('empty').textContent=rows.length?'没有符合条件的记录，换个筛选试试。':'还没有记录。点右上角「新增」填一条，或者把群里的截图发给 Claude。';
   counts();
 }
 $('q').oninput=layout;$('by').value=by;$('by').onchange=()=>{by=$('by').value;ls(G,by);shown='';show()};
 let w=innerWidth;addEventListener('resize',()=>{if(w!==innerWidth){w=innerWidth;rows.forEach(patch)}});
 counts();
-function view(){const on=!!auth;$('link').hidden=on;$('app').hidden=$('ex').hidden=$('re').hidden=$('off').hidden=!on;$('meta').textContent=on?'正在读取…':''}
+function view(){const on=!!auth;$('link').hidden=on;$('app').hidden=$('add').hidden=$('ex').hidden=$('re').hidden=$('off').hidden=!on;$('meta').textContent=on?'正在读取…':''}
 $('link').onsubmit=async ev=>{
   ev.preventDefault();const a={repo:$('repo').value.trim(),key:$('key').value.trim()};
   if(!/^[\w.-]+\/[\w.-]+$/.test(a.repo)||!a.key){$('lmsg').textContent='仓库和钥匙都要填。';return}
@@ -322,6 +361,28 @@ $('link').onsubmit=async ev=>{
   try{await pull(a);auth=a;ls(K,a);$('key').value='';$('lmsg').textContent='';view();show();flush()}
   catch(e){$('lmsg').textContent=e==='key'?'钥匙不对，检查有没有复制完整。':WHY[e]||WHY.net}
   $('go').disabled=false;
+};
+// —— 新增弹窗：只有门店和问题必填；按 Esc 关掉时填了一半的会留着，点「取消」才清空 ——
+const form=$('form'),dlg=$('dlg'),FM=['batch','type','priority','status','store','problem','progress','reporter','handler','todo','promise','result'];
+$('add').onclick=()=>{
+  if(!loaded)return toast('数据还没读到');
+  const b=form.batch,old=b.value,d=new Date(new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'})+'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+1)%7); // 最近的周六
+  b.replaceChildren(...[0,1,2,3].map(()=>{const t=d.toISOString().slice(0,10)+' 周末';d.setUTCDate(d.getUTCDate()-7);return new Option(t.slice(5),t)}));
+  if(form.store.value&&[...b.options].some(o=>o.value===old))b.value=old;
+  for(const k of['reporter','handler'])$('l-'+k).replaceChildren(...[...new Set(rows.map(r=>val(r,k)).filter(Boolean))].map(x=>new Option(x,x)));
+  $('fmsg').textContent='';dlg.showModal();
+};
+$('no').onclick=()=>{form.reset();dlg.close()};
+form.onsubmit=ev=>{
+  ev.preventDefault();
+  const v=Object.fromEntries(FM.map(k=>[k,form[k].value.trim()])),miss=['store','problem'].filter(k=>!v[k]);
+  if(miss.length){$('fmsg').textContent=miss.map(k=>k==='store'?'门店':'问题').join('和')+'要填';form[miss[0]].focus();return}
+  const id=v.batch.slice(0,10).replaceAll('-','')+'-'+Date.now().toString(36);
+  pend[id]={_new:1,...v};ls(P,pend);form.reset();dlg.close();
+  F.status=F.type=F.handler='全部';$('q').value='';show();layout();
+  const tr=els.get(id)?.tr;if(tr){tr.scrollIntoView({block:'center'});tr.classList.add('hit');tr.onanimationend=()=>tr.classList.remove('hit')}
+  flush();
 };
 let arm;$('off').onclick=()=>{
   if(!arm){$('off').textContent='确定断开？';arm=setTimeout(()=>{arm=0;$('off').textContent='断开'},3000);return}

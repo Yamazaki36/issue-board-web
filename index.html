@@ -229,7 +229,7 @@ function counts(){
   if(loaded)$('meta').textContent=rows.length?`处理中 ${num('status',ST[1])} 条，待处理 ${num('status',ST[0])} 条，已完成 ${num('status',ST[2])} 条`:'还没有记录';
   document.querySelectorAll('.grp').forEach(g=>{const a=rows.filter(r=>val(r,by)===g.dataset.g),d=a.filter(r=>stat(r)===ST[2]).length;g.querySelector('small').textContent=a.length+' 条'+(d?`，完成 ${d}`:'')});
 }
-// —— 导出 Excel：每个周末一张工作表，版式照最早那份跟进表；按当前筛选导出 ——
+// —— 导出 Excel：每个周末一张工作表，列照最早那份跟进表，多一列状态；按当前筛选导出 ——
 const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0});
 function zip(files){ // 只打包不压缩
   const E=new TextEncoder(),out=[],dir=[];let at=0;
@@ -245,17 +245,28 @@ function zip(files){ // 只打包不压缩
   return new Blob([...out,...dir,le([0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[size,4],[at,4],[0,2])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 const X=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const XC=[['#',5,'no'],['类型',8,'type'],['优先级',8,'priority'],['门店',18,'store'],['问题',56,'problem'],['现在到哪了',24,'progress'],['反馈人（处理完回复）',14,'reporter'],['处理人',18,'handler'],['要问/要做',30,'todo'],['承诺时间',18,'promise'],['状态',10,'status'],['备注',32,'result']];
+const XC=[['#',5,'no'],['类型',8,'type'],['优先级',8,'priority'],['门店',20,'store'],['问题',54,'problem'],['现在到哪了',24,'progress'],['反馈人',10,'reporter'],['处理人',12,'handler'],['要问/要做',30,'todo'],['承诺时间',18,'promise'],['状态',11,'status'],['备注',24,'result']];
 function xlsx(list,day){
   const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',M='http://schemas.openxmlformats.org/spreadsheetml/2006/main',O='http://schemas.openxmlformats.org/officeDocument/2006/relationships',P='http://schemas.openxmlformats.org/package/2006/';
-  const fills=['44546A','FFF9D6','F4B6B6','BDD7EE','F8CBAD','FFE699','E2EFDA'];
-  // 样式号：0 默认 1 说明 2 表头 3 正文 4 居中 5 黄 6 BUG 7 迁移 8 高 9 中 10 低/已完成 11 需求
-  const xf=(font,fill,border,h)=>`<xf numFmtId="0" fontId="${font}" fillId="${fill}" borderId="${border}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${h}" vertical="center"${border?' wrapText="1"':''}/></xf>`;
-  const xfs=[xf(0,0,0,'left'),xf(3,0,0,'left'),xf(1,2,1,'center'),xf(0,0,1,'left'),xf(0,0,1,'center'),xf(0,3,1,'left'),xf(2,4,1,'center'),xf(2,5,1,'center'),xf(0,6,1,'center'),xf(0,7,1,'center'),xf(0,8,1,'center'),xf(2,8,1,'center')];
-  const side=['left','right','top','bottom'].map(x=>`<${x} style="thin"><color rgb="FFBFBFBF"/></${x}>`).join('');
-  const font=x=>`<font>${x}<name val="Arial"/></font>`;
-  const styles=H+`<styleSheet xmlns="${M}"><fonts count="4">${font('<sz val="11"/>')}${font('<b/><sz val="11"/><color rgb="FFFFFFFF"/>')}${font('<b/><sz val="11"/>')}${font('<sz val="11"/><color rgb="FF595959"/>')}</fonts><fills count="${fills.length+2}"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fills.map(c=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/></patternFill></fill>`).join('')}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${side}<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
-  const SP={type:{BUG:6,迁移:7,需求:11},priority:{高:8,中:9,低:10},status:{待处理:8,处理中:7,已完成:10}};
+  // 样式按需登记：st(字色,粗,字号,底色,对齐,有没有底线) 返回样式号
+  const fonts=[],fills=['<patternFill patternType="none"/>','<patternFill patternType="gray125"/>'],xfs=[];
+  const reg=(a,x)=>{const n=a.indexOf(x);return n<0?a.push(x)-1:n};
+  const st=(c='1E293B',b=0,z=11,bg='',h='left',line=1)=>{
+    const f=reg(fonts,`<font>${b?'<b/>':''}<sz val="${z}"/><color rgb="FF${c}"/><name val="微软雅黑"/><family val="2"/><charset val="134"/></font>`),l=bg?reg(fills,`<patternFill patternType="solid"><fgColor rgb="FF${bg}"/></patternFill>`):0;
+    return reg(xfs,`<xf numFmtId="0" fontId="${f}" fillId="${l}" borderId="${line}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${h}" vertical="center"${line?' wrapText="1"':''}${h==='left'&&line?' indent="1"':''}/></xf>`)};
+  st(undefined,0,11,'','left',0);
+  const V='5B21B6',G='94A3B8',TC={BUG:'C81E1E',迁移:'0E6F88',需求:'2563EB'},PC={高:'C81E1E',中:'B45309',低:'107A38'},SC={待处理:['C81E1E','FEE2E2'],处理中:['1D4ED8','DBEAFE'],已完成:['107A38','DCFCE7']};
+  const look=(k,v,done)=>{
+    if(k==='status')return st(SC[v][0],1,11,SC[v][1],'center');
+    if(done)return st(G,0,k==='problem'?10:11,'',['no','type','priority','reporter','handler'].includes(k)?'center':'left');
+    if(k==='no')return st(G,0,10,'','center');
+    if(k==='type')return st(TC[v]||'1E293B',1,11,'','center');
+    if(k==='priority')return st(PC[v]||'1E293B',1,11,'','center');
+    if(k==='store')return st('1E293B',1);
+    if(k==='problem')return st('475569',0,10);
+    if(k==='reporter')return st('475569',0,11,'','center');
+    if(k==='handler')return st(V,1,11,'F3EEFF','center');
+    return st()};
   const cell=(c,r,v,s)=>{const a=String.fromCharCode(65+c)+r;return v===''?`<c r="${a}" s="${s}"/>`:typeof v==='number'?`<c r="${a}" s="${s}"><v>${v}</v></c>`:`<c r="${a}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`};
   const wide=s=>[...s].reduce((n,c)=>n+(c.charCodeAt(0)>255?2:1.1),0);
   const groups=new Map();for(const r of list){const g=val(r,'batch')||'没写日期';groups.has(g)?groups.get(g).push(r):groups.set(g,[r])}
@@ -264,13 +275,15 @@ function xlsx(list,day){
     let n=g.replace(/[\\/?*:\[\]']/g,' ').slice(0,28),k=2;const b=n;while(used.has(n.toLowerCase()))n=b+' '+k++;used.add(n.toLowerCase());names.push(n);
     const a=groups.get(g).sort((x,y)=>TY.indexOf(x.type)-TY.indexOf(y.type)||(+x.no||0)-(+y.no||0));
     const body=a.map((r,i)=>{
-      let lines=1;const row=i+3,cs=XC.map(([,w,k],c)=>{
+      let lines=1;const row=i+4,cs=XC.map(([,w,k],c)=>{
         const v=k==='no'?i+1:k==='status'?stat(r):val(r,k);
-        lines=Math.max(lines,String(v).split('\n').reduce((s,l)=>s+Math.max(1,Math.ceil(wide(l)/(w-2))),0));
-        return cell(c,row,v,SP[k]?SP[k][v]??4:k==='no'?4:k==='handler'||k==='result'?5:3)}).join('');
-      return`<row r="${row}" ht="${Math.min(409,Math.max(48,lines*16+12))}" customHeight="1">${cs}</row>`}).join('');
-    sheets.push(H+`<worksheet xmlns="${M}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"${sheets.length?'':' tabSelected="1"'}><pane xSplit="4" ySplit="2" topLeftCell="E3" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols>${XC.map(([,w],i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1" ht="22" customHeight="1">${cell(0,1,`售后问题跟进，${day} 导出，共 ${a.length} 条`,1)}</row><row r="2" ht="34" customHeight="1">${XC.map(([t],c)=>cell(c,2,t,2)).join('')}</row>${body}</sheetData><pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/></worksheet>`);
+        lines=Math.max(lines,String(v).split('\n').reduce((s,l)=>s+Math.max(1,Math.ceil(wide(l)/(w-(k==='problem'?1:4)))),0));
+        return cell(c,row,v,look(k,v,stat(r)===ST[2]))}).join('');
+      return`<row r="${row}" ht="${Math.min(409,Math.max(46,lines*16+18))}" customHeight="1">${cs}</row>`}).join('');
+    const sum=`${g}　　`+ST.map(x=>[x,a.filter(r=>stat(r)===x).length]).filter(x=>x[1]).map(x=>x.join(' ')).join('　')+`　　${day} 导出`;
+    sheets.push(H+`<worksheet xmlns="${M}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"${sheets.length?'':' tabSelected="1"'}><pane xSplit="4" ySplit="3" topLeftCell="E4" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols>${XC.map(([,w],i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1" ht="34" customHeight="1">${cell(0,1,'售后问题跟进',st('1E293B',1,18,'','left',0))}</row><row r="2" ht="24" customHeight="1">${cell(0,2,sum,st('64748B',0,10,'','left',0))}</row><row r="3" ht="32" customHeight="1">${XC.map(([t,,k],c)=>cell(c,3,t,st(V,1,11,'E9E0FF',['store','problem','progress','todo','promise','result'].includes(k)?'left':'center'))).join('')}</row>${body}</sheetData><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/></worksheet>`);
   }
+  const styles=H+`<styleSheet xmlns="${M}"><fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.map(f=>`<fill>${f}</fill>`).join('')}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFE3E0EC"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
   const S='application/vnd.openxmlformats-officedocument.spreadsheetml.';
   return zip([
     ['[Content_Types].xml',H+`<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${S}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${S}styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${S}worksheet+xml"/>`).join('')}</Types>`],

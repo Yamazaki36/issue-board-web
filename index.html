@@ -51,7 +51,7 @@ h3{font-size:17px;line-height:1.4;margin:0}
 .main{grid-area:main}.who{grid-area:who}.memo{grid-area:memo}.main,.who{display:grid;gap:10px}
 .f label{display:block;font-size:13px;color:var(--mute)}
 .b{display:inline-block;padding:2px 9px;border-radius:4px;font-size:13px;font-weight:500;white-space:nowrap;background:var(--soft);color:var(--mute)}
-.BUG,.高{background:var(--redb);color:var(--red)}.迁移{background:var(--tealb);color:var(--teal)}.需求{background:var(--blueb);color:var(--blue)}.中{background:var(--amberb);color:var(--amber)}.低{background:var(--greenb);color:var(--green)}
+.BUG,.高{background:var(--redb);color:var(--red)}.迁移{background:var(--tealb);color:var(--teal)}.需求{background:var(--blueb);color:var(--blue)}.工作任务{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.中{background:var(--amberb);color:var(--amber)}.低{background:var(--greenb);color:var(--green)}
 .head select{width:104px;height:36px;border:1px solid transparent;border-radius:8px;padding:0 8px;font-weight:600;cursor:pointer}
 .s0{background:var(--redb);color:var(--red)}.s1{background:var(--blueb);color:var(--blue)}.s2{background:var(--greenb);color:var(--green)}
 option{background:var(--card);color:var(--ink)}
@@ -145,7 +145,7 @@ header>div:first-child,header>div:last-child{flex:1 0 100%}header>div:last-child
 <h2 id="dt">新增问题</h2>
 <label class="w6"><span>问题 <i>*</i></span><textarea name="problem" rows="4" placeholder="直接粘群里的原话，能认出来的会自动填到下面" autofocus></textarea><span id="auto" role="status"></span></label>
 <label class="w6"><span>门店 <i>*</i></span><input name="store" placeholder="门店名（门店编号）"></label>
-<label class="w2">类型<select name="type"><option>BUG<option>迁移<option>需求</select></label>
+<label class="w2">类型<select name="type"><option>BUG<option>迁移<option>需求<option>工作任务</select></label>
 <label class="w2">优先级<select name="priority"><option>高<option selected>中<option>低</select></label>
 <label class="w2">状态<select name="status"><option>待处理<option>处理中<option>已完成</select></label>
 <label>反馈人<input name="reporter" list="l-reporter"></label>
@@ -161,7 +161,7 @@ header>div:first-child,header>div:last-child{flex:1 0 100%}header>div:last-child
 <div id="toast" role="status"></div>
 <script>
 {
-const $=i=>document.getElementById(i),ST=['待处理','处理中','已完成'],TY=['BUG','迁移','需求'];
+const $=i=>document.getElementById(i),ST=['待处理','处理中','已完成'],TY=['BUG','迁移','需求','工作任务'];
 const F={status:'全部',type:'全部',handler:'全部'};
 let rows=[],doc=null,sha='',loaded=false,busy=false,tmr,shown='',last=0,late=false;
 const els=new Map(); // 记录id → {分组名: 卡片}，多个处理人时一条有多张
